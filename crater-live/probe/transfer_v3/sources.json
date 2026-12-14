@@ -1,0 +1,42 @@
+{
+ "MATH-500": {
+  "repo": "HuggingFaceH4/MATH-500",
+  "commit": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+  "file": "test.jsonl",
+  "licence": "none in card (MATH is MIT; PRM800K split MIT)",
+  "note": "500 items, levels 1-5, 7 subjects",
+  "local": "cache/math500.jsonl",
+  "sha256": "35dc41080a3680858b27fa7e0533d2d547825316fc5dafe5d316f4ccc5a06132",
+  "bytes": 446564
+ },
+ "GSM8K": {
+  "repo": "openai/gsm8k",
+  "commit": "740312add88f781978c0658806c59bc2815b9866",
+  "file": "main/test-00000-of-00001.parquet",
+  "licence": "MIT",
+  "note": "test split, 1319 items",
+  "local": "cache/gsm8k_test.parquet",
+  "sha256": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59",
+  "bytes": 419088
+ },
+ "AMC23": {
+  "repo": "math-ai/amc23",
+  "commit": "80815d37005feb82cd7f8fbc6901d5d3eff43057",
+  "file": "test-00000-of-00001.parquet",
+  "licence": "none declared (AoPS wiki problems, 2023 AMC 12A/B)",
+  "note": "40 items, numeric answers",
+  "local": "cache/amc23.parquet",
+  "sha256": "b696e87ba47be4e879a60fd4ef1d4aa522ba78c5ae013c6aff5cc9788a397c5e",
+  "bytes": 11935
+ },
+ "AIME24": {
+  "repo": "math-ai/aime24",
+  "commit": "83a7f387baaa524a8bda0022eac0541582297103",
+  "file": "test-00000-of-00001.parquet",
+  "licence": "apache-2.0",
+  "note": "30 items (2024 AIME I+II), integer answers 0-999",
+  "local": "cache/aime24.parquet",
+  "sha256": "2602156eb2a0ab64393dc46617a3bfee3451ae3c985a7ea6ac2b55436e094a38",
+  "bytes": 11183
+ }
+}

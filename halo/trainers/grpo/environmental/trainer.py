@@ -35,6 +35,9 @@ from halo.trainers.grpo.environmental.environmental_rules import (
     reject_vespo_loss,
     reject_whole_trajectory_render_of_rewritten_view,
 )
+from halo.callbacks.full_state_checkpoint import FullStateCheckpointCallback, parse_full_state_every, parse_full_state_steps
+from halo.trainers.grpo.environmental.moves_per_update import collect_until_moves
+from halo.trainers.grpo.objective.advantages import scales_rewards
 from halo.trainers.grpo.environmental.loss.centered_scoring import ScoreCenteringMixin
 from halo.trainers.grpo.environmental.loss.importance_sampling import ImportanceSamplingMixin
 from halo.trainers.grpo.environmental.loss.loss_forward_weights import LossForwardImportanceMixin
@@ -173,6 +176,9 @@ class DistributedAsyncEnvironmentalGRPOTrainer(
         self._configure_packed_microbatches()
         self._configure_score_centering()
         self._configure_loss_forward_weights()
+        self._configure_step_logs()
+        self._configure_moves_per_update()
+        self._configure_full_state_steps()
 
     @classmethod
     def declared_row_length(cls, training_config, *sources) -> int | None:
@@ -276,9 +282,12 @@ class DistributedAsyncEnvironmentalGRPOTrainer(
             # waiting here, and a full fallback round can outlast DIST_NCCL_TIMEOUT_MINUTES.
             self._batch_errors.reject()
             if collects and rollout_results is None:
-                rollout_results = self._loop.run_until_complete(
-                    self._rollout_manager.collect_rollouts(expanded_prompts, expanded_contexts)
-                )
+                if self._moves_target and mode == "train":
+                    rollout_results = self._collect_until_moves(expanded_prompts, expanded_contexts)
+                else:
+                    rollout_results = self._loop.run_until_complete(
+                        self._rollout_manager.collect_rollouts(expanded_prompts, expanded_contexts)
+                    )
 
         # Popped prefetch_depth steps later, that many steps stale (the IS ratio corrects it); a cold round
         # rolls out twice.
@@ -299,6 +308,44 @@ class DistributedAsyncEnvironmentalGRPOTrainer(
             )
         self._log_rollout_metrics(rollout_results, mode, reasoning_tokens)
         return result
+
+    def _configure_full_state_steps(self) -> None:
+        """``full_state_at_steps``: a full resumable checkpoint at those updates, weights-only elsewhere."""
+        steps = parse_full_state_steps(self.async_config.full_state_at_steps)
+        every = parse_full_state_every(self.async_config.full_state_every)
+        if not steps and every is None:
+            return
+        if not self.args.save_only_model:
+            raise ValueError("full_state_at_steps / full_state_every only matter with save_only_model: true (otherwise every save is full)")
+        self.add_callback(FullStateCheckpointCallback(steps, every=every))
+
+    def _configure_moves_per_update(self) -> None:
+        """``moves_per_update``: refused where the variable episode count or the whole-batch group would break."""
+        target = self.async_config.moves_per_update
+        if target is None:
+            return
+        if not self.async_config.train_on_sampled_tokens:
+            raise ValueError("moves_per_update counts per-reply rows: it needs train_on_sampled_tokens: true")
+        if self._prefetch_enabled:
+            raise ValueError("moves_per_update collects a variable number of rounds per update: set enable_prefetch: false")
+        if self.accelerator.num_processes != 1:
+            raise ValueError("moves_per_update needs one training rank (the episode count varies, ranks must agree on it)")
+        if scales_rewards(self.args.scale_rewards):
+            raise ValueError(
+                f"moves_per_update trains one whole-batch group: set scale_rewards: none (got {self.args.scale_rewards!r})"
+            )
+        self._block_episodes = self.args.per_device_train_batch_size * self.args.steps_per_generation
+        self._moves_target = target
+        self._moves_max_episodes = self.async_config.max_episodes_per_update or 16 * self._block_episodes
+
+    def _collect_until_moves(self, prompts: list[str], contexts: list[dict | None]) -> list:
+        def collect(block_prompts, block_contexts):
+            block_contexts = [{**(c or {}), "update_index": self.state.global_step} for c in block_contexts]  # env seeds its map from it
+            return self._loop.run_until_complete(self._rollout_manager.collect_rollouts(block_prompts, block_contexts))
+
+        results, moves = collect_until_moves(collect, prompts, contexts, self._moves_target, self._moves_max_episodes)
+        self._moves_collect_stats = {"blocks": len(results) // len(prompts), "moves": moves}
+        return results
 
     def _extract_prompts_and_contexts(self, inputs: list[dict]) -> tuple[list[str], list[dict | None]]:
         """The task text for the environment, which builds the messages, and the other columns as rollout context; an

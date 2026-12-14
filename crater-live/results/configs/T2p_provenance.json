@@ -1,0 +1,14 @@
+{
+ "stage": "T2p_sft",
+ "prompt_lock_sha256": "0fcebdf0d815fc1d2ab4f50ea75a4effe36a936153b945e724f15089540f8a8b",
+ "dataset": "results/p2_locked_dataset/sft_locked.jsonl",
+ "dataset_sha256": "05e369a7e4b6a8e5430c1b91e91b9c0faffe2c50507c84c9e9ecf3f336737e5e",
+ "dataset_rows": 259,
+ "samples_target": 800,
+ "steps": 25,
+ "batch": 32,
+ "epochs_cap": 4,
+ "passes": 3.089,
+ "halo_private_head": "bd6d136f23ff6241d8abb6833fe1ded35075d4bc",
+ "crater_git_head": null
+}

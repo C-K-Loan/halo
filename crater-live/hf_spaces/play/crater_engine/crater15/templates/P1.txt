@@ -1,0 +1,17 @@
+# Crater 1.5 template P1 FINAL (run 2 and ship): full rules (RULES_FULL) + compact ORDERED answer spec (ANSWER_COMPACT_SPEC), NO example answers. Parser: parse.parse_order (grammar compact).
+# = the former arm P1c (templates/P1c.txt, kept). The old JSON P1 is templates/P1_v1_json.txt.
+#% grammar=compact
+{GAME_LINE}
+
+{RULES_FULL}
+
+{ANSWER_COMPACT_SPEC}
+
+Observation:
+{STATE}
+
+{HISTORY}
+
+{YOUR_MOVE}
+
+{INSTRUCTION}

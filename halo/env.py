@@ -123,6 +123,16 @@ def weight_sync_gather_ahead() -> int:
     return env_non_negative_int("HALO_WEIGHT_SYNC_GATHER_AHEAD", 1)
 
 
+def persample_log_enabled() -> bool:
+    """``HALO_PERSAMPLE_LOG``: write one impact row per training sample and update (off by default)."""
+    return env_flag("HALO_PERSAMPLE_LOG", False)
+
+
+def persample_run_id() -> str:
+    """``HALO_RUN_ID``: the run id that joins the per-sample and per-update tables."""
+    return env_str("HALO_RUN_ID") or "run"
+
+
 def watchdog_bounded_seconds() -> float:
     """Longest a rank may block in one rollout call, since every peer waits at the next collective."""
     return nccl_timeout().total_seconds() * WATCHDOG_WARN_FRACTION

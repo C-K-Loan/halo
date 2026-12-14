@@ -1,0 +1,17 @@
+# Crater 1.5 template P4 (Short rules + geometry line).
+{GAME_LINE}
+
+{RULES_SHORT}
+
+{ANSWER_JSON}
+
+Observation:
+{STATE}
+
+{GEOMETRY}
+
+{HISTORY}
+
+{YOUR_MOVE}
+
+{INSTRUCTION}

@@ -1,0 +1,31 @@
+# games vs the TEACHER (Mistral Small 4 API, reasoning off): 120 games per model, API cap 1.3 USD per model (4 USD total), own workdir W_TEACH. Needs the Modal secret named in CRATER_MODAL_API_SECRET (queue_teach.sh sets it): NOT created by this tool.
+run_id: lineage1
+lineage: crater1-modal-TEACH
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+notify_cmd: "echo NOTIFY {message}"
+stages:
+  - name: T2c25_vs_teacher
+    kind: eval
+    gpus: 1
+    est_hours: 0.4
+    max_attempts: 1
+    optional: true
+    bill_after_file: GPU_STARTED
+    cmd: "bash -c 'bash {home}/Agent/career/workspace/crater/tools/headroom_guard.sh 3 || exit 9; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T2_vs_teacher
+    kind: eval
+    gpus: 1
+    est_hours: 0.4
+    max_attempts: 1
+    optional: true
+    bill_after_file: GPU_STARTED
+    cmd: "bash -c 'bash {home}/Agent/career/workspace/crater/tools/headroom_guard.sh 3 || exit 9; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T4_vs_teacher
+    kind: eval
+    gpus: 1
+    est_hours: 0.4
+    max_attempts: 1
+    optional: true
+    bill_after_file: GPU_STARTED
+    cmd: "bash -c 'bash {home}/Agent/career/workspace/crater/tools/headroom_guard.sh 3 || exit 9; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"

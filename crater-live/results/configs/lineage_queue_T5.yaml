@@ -1,0 +1,31 @@
+# T5 (STAGED ONLY): crater_p2 self-play from a T2p checkpoint (PARENT), own workdir W_T5. 50 UPDATES (max_steps 100), cap 45 USD (4.7 h x 9.5); the watcher also stops gracefully on a saved checkpoint when Modal metered headroom < 15 USD under the 230 limit (whichever first); parent = placeholder PARENT (T2p step 25, to be named).
+run_id: lineage1
+lineage: crater1-modal-T5
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+notify_cmd: "echo NOTIFY {message}"
+stages:
+  - name: T5_selfplay_p2
+    kind: train
+    gpus: 2
+    est_hours: 4.7              # cap 45 USD = 4.7 h x 9.5 binding stop = in-container ledger (STAGE_CAP_H 4.7) + AUTHORISED usd_cap 45
+    max_attempts: 2
+    manual: true               # (T4c) starts ONLY on explicit release (the author): python3 tools/release_stage.py --workdir W_T5 --stage T5_selfplay_p2 --max-hours 4.7, after the running T4 and its evals are SAFE (never in parallel)
+    release_note: "T4 + its evals safe; headroom vs limit checked; START CHECK watcher (tools/t4d_watch.py, label t4d-watch) running"
+    cmd: "modal run --detach {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+  - name: T5_selfplay_p2_upload
+    kind: upload
+    gpus: 0
+    est_hours: 0.3
+    max_attempts: 1
+    needs: [T5_selfplay_p2]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::upload_weights --stage T5_selfplay_p2 --prune no --owner "${{CRATER_HF_OWNER:-}}" ) || {{ echo "WARNING: T5_selfplay_p2_upload failed: weights of T5 only on the Volume (HF upload not verified)" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true
+  - name: T5_selfplay_p2_copyoff
+    kind: copyoff
+    gpus: 0
+    est_hours: 0.05
+    max_attempts: 1
+    needs: [T5_selfplay_p2]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T5_selfplay_p2 ) || {{ echo "WARNING: T5_selfplay_p2_copyoff failed: results of T5 only on the Volume" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true

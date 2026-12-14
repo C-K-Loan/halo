@@ -1,0 +1,13 @@
+# parent-line rows of the T4 parent (T2 step 25): 240 games vs bot:naive:12 + transfer seed 20261218. Own workdir W_P25; runs beside T4.
+run_id: lineage1
+lineage: crater1-modal-P25
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+notify_cmd: "echo NOTIFY {message}"
+stages:
+  - name: T2_step25_line
+    kind: eval
+    gpus: 1
+    est_hours: 0.4
+    max_attempts: 1
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"

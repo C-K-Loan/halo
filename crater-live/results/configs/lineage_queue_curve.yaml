@@ -1,0 +1,39 @@
+# the 4 T2 curve checkpoints (25/50/100/150), parallel 1-GPU containers, own workdir W_CURVE (T4 + the eval queue stay on HOLD in W/STOP, W_EVAL/STOP). Measurement only.
+# (the author, 2026-12-12): QUESTION BRANCH DROPPED. No T6, T6_gate, T8, no T6/T8 eval stages, no release waits. LINEAGE = T2 SFT -> T2_gate -> T4 self-play (100 updates) + upload + copy-off; evaluation for T2 and T4 only. T6/T8 configs stay on disk, unused.
+# the EVALUATION queue on Modal = a SECOND local runner process with its OWN workdir/AUTHORISED/STOP: a failed or stopped evaluation can never stop the training chain (lineage_queue_modal.yaml), and no training stage needs an eval.
+# Run: python3 tools/queue_runner.py run --config results/configs/lineage_queue_eval_modal.yaml --workdir W_EVAL --gpus 1 --min-free-gb 0   (started once; each eval cmd first WAITS on a CPU poll until its parent stage is DONE on the Volume, then ONE 1-GPU container)
+# Each evaluation = ONE function eval_fn (1 H100): vLLM serve of the stage's FINAL weights from the Volume (vllm-serve wrapper), same settings as E0 (cap 4,096, T 0.6 / top-p 0.95, /v1/completions plain text, bot:naive:12 240 games, previous stage as second server 0.42/0.42 in a SECOND phase)
+# via the SAME rented_eval.sh (paths by env); results + SHA256SUMS in the Volume stage dir; copy-off after. TRANSFER ITEMS (GPQA-derived) come from the PRIVATE Volume crater-private-items, mounted only in eval_fn, never in the image/git/HF.
+# STOP_REPORT behaviour of queue_runner unchanged (eval stages max_attempts 2; a failed eval writes STOP_REPORT.md in W_EVAL only). Teacher stages are manual + paid API: only if named in AUTHORISED and the author provides the API secret (CRATER_MODAL_API_SECRET name).
+# FALLBACK weights are on HF (tools/hf_upload.py); pull with tools/hf_pull.sh and evaluate on gpuhost with lineage_queue.yaml's eval stages.
+run_id: lineage1
+lineage: crater1-modal-curve
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+noise_band: {kind: transfer_twice_games_once, models: [T2, T4], transfer_seeds: [20261217, 20261218], base_transfer_seeds: [20261206, 20261216], default_transfer_seed: 20261206, games: once_per_opponent_original_seeds, game_opponents: [bot, previous_stage, teacher_manual], report: pair_report_mean_of_two_seeds}   # seeds live in results/configs/seeds.yaml (preflight checks)
+notify_cmd: "echo NOTIFY {message}"
+stages:
+  - name: T2_curve_s25
+    kind: eval
+    gpus: 1
+    est_hours: 0.35
+    max_attempts: 1
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+  - name: T2_curve_s50
+    kind: eval
+    gpus: 1
+    est_hours: 0.35
+    max_attempts: 1
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+  - name: T2_curve_s100
+    kind: eval
+    gpus: 1
+    est_hours: 0.35
+    max_attempts: 1
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+  - name: T2_curve_s150
+    kind: eval
+    gpus: 1
+    est_hours: 0.35
+    max_attempts: 1
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"

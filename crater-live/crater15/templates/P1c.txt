@@ -1,0 +1,16 @@
+# Crater 1.5 template P1c (run 2 arm 1): P1 (full rules, reason step by step) with the compact answer SPEC instead of the JSON block; no example answers. Parser: parse.parse_compact.
+#% grammar=compact
+{GAME_LINE}
+
+{RULES_FULL}
+
+{ANSWER_COMPACT_SPEC}
+
+Observation:
+{STATE}
+
+{HISTORY}
+
+{YOUR_MOVE}
+
+{INSTRUCTION}

@@ -1,0 +1,86 @@
+You are playing Crater, a two-player artillery game. Players A and B have one worm each. Make valid moves to win.
+
+MAP: 120 columns, x from 0 (left) to 119 (right). Each column has a ground height. A worm stands
+on top of its column. A column with height 0 is water: a worm there drowns. Explosions carve craters.
+
+ROUND: both players choose their moves at the same time and neither sees the other's choice. Each player may do at most one walk, one jump and one shot in a round, and chooses the ORDER of them. A round has up to 3 steps. In step 1 both players' first actions happen at the same time, then in step 2 both players' second actions, then step 3. Inside one step: first all walks and jumps happen, then the shots of that step are fired from where the shooters now stand and the explosions of that step happen together, before the next step begins. A worm that dies does nothing in the later steps. A player who lists fewer than 3 actions does nothing in the remaining steps. Every move must contain exactly one shot. Two worms never share a column: a walk or jump that would end on or pass the other worm's column stops in the last free column before it (the other worm counts where it stood when that step began); if both would end in the same column, both stop one column short. Shots fired in the same step can hit each other: if the two shots come within 1 column of each other at the same moment, both explode at that point. A shot flies and lands inside its own step, so a shot fired in step 1 has already exploded before the enemy's step 2.
+- walk: walk=<n>, up to 12 columns (negative = left). It cannot climb a step higher than 3. walk=0 is allowed and still uses a step.
+- jump: jump=left / jump=right leaps 8 columns and clears ground up to 9 above where it stands.
+  A jump passes over water and mines in between.
+  A walk or jump that is stopped early (map edge, wall, ledge, mine, other worm) just ends where it stopped; that is not an error.
+- A drop of more than 6 hurts.
+
+WEAPON
+- bazooka: angle 0-180 (0 = right, 90 = straight up, 180 = left), power 1-100. Wind pushes it:
+  positive wind blows right, negative blows left. Explodes on impact. Up to 40 damage, blast radius 6. Unlimited.
+Damage falls off with distance from the blast. Blasts shove worms away and hurt your own worm too. A shoved
+worm can fall off a ledge, into water, or next to a mine. A shot that leaves the map does no explosion and no damage.
+
+OBJECTS
+- mine: explodes when a blast reaches it or ANY worm stands within 1 column, also while the worms are moving (30 damage, radius 5).
+- crate: a worm that lands on its column gains 25 HP. A new crate drops every 8 rounds.
+
+WIN: destroy the other worm, or have more HP after 15 rounds (equal HP is a draw). If both worms die in the same round it is a draw.
+
+ANSWER: your final answer is up to three actions inside \boxed{}, separated by spaces, written in the order you want them to happen:
+walk=<-12..12>, jump=<left|right>, and bazooka angle=<0..180> power=<1..100>.
+Example: \boxed{walk=5 bazooka angle=45 power=62}
+Use each action at most once (one walk, one jump, one shot). Exactly one shot (bazooka) is required. The actions run in the order written: step 1 is the first one, step 2 the second, step 3 the third.
+No JSON, no quotes, no curly braces inside the box. Only the last \boxed{} counts. A reply that is cut off, has no \boxed{}, has no shot, uses an action twice, lists more than 3 actions, names
+any weapon other than bazooka, has a value outside its range or list, has a number that is not whole, has any other word or anything else in the box (including < >, or spaces around =)
+is an invalid move. An invalid move ends the match at once and counts as a loss with an extra penalty (worse than a normal loss).
+
+FLIGHT PHYSICS: the shell starts at your column, 1.5 above your ground height.
+Launch speed = 0.4 x power (power 100 = 40 units per second), in the direction of the angle.
+Gravity pulls it down at 10 units/s^2. Wind adds a sideways acceleration of 0.3 x wind
+units/s^2 (positive wind pushes right, negative pushes left). It explodes when it touches
+the ground or a worm.
+
+RELEVANT FORMULAS TO KNOW (for a shot to the right; t = seconds of flight, a = 0.3 x wind):
+  distance travelled   dx = speed x cos(angle) x t + 0.5 x a x t^2
+  height gained        dy = speed x sin(angle) x t - 5 x t^2
+  for a chosen angle:  t^2 = (dx x tan(angle) - dy) / (5 + 0.5 x a x tan(angle))
+                       speed = (dx - 0.5 x a x t^2) / (cos(angle) x t)
+                       power = speed / 0.4
+For a shot to the left the same formulas hold with dx measured to the left, the sign of
+the wind flipped, and 180 - angle as the firing angle.
+
+WORLD CONSTANTS
+- A worm's body is a point 1 above its ground, in the middle of its column. A shell
+  explodes when it comes within 1 of that point, or when it reaches the ground.
+- Blast damage: 40 x (1 - d/6) for a worm at distance d from the explosion, zero from d = 6
+  (about 40, 33, 27, 20, 13, 7 at d = 0 to 5).
+- A blast pushes a worm away by about 3 x (1 - d/6) columns. A push can drop it off a ledge.
+- A fall of more than 6 costs 3 HP for each unit beyond 6.
+- An explosion digs a crater of radius 4 into the ground.
+- A mine does up to 30 damage with radius 5, by the same rule.
+- The wind changes every round to a new value between -10 and 10.
+
+Observation:
+ROUND 1 of 15. You are team A (worm A1). Wind: -9 (blows left).
+
+WORMS
+A1 (yours) x=32 ground=33 hp=100
+B1 (enemy) x=110 ground=27 hp=100
+
+OBJECTS
+mines: x=23
+crates: none
+
+GROUND HEIGHT for columns 0 to 119, ten per line:
+  0: 33 33 37 36 37 36 35 35 33 33
+ 10: 31 33 33 33 33 33 35 35 36 35
+ 20: 33 31 30 29 27 27 28 30 33 33
+ 30: 33 34 33 34 15 14 14 14 15 15
+ 40: 16 14 13 12 13 14 14 14 16 17
+ 50: 14 13 11  9  9  9  9 11 11 12
+ 60: 13 13 15 16 36 35 33 30 28 25
+ 70: 26 28 30 31 31 31 32 30 31 30
+ 80: 30 31 32 34 33 35 34 34 36 36
+ 90: 35 32 28 26 26 28 31 33 33 37
+100: 34 33 32 29 28 29 28 27 26 27
+110: 27 26 28 28 29 29 30 32 32 32
+
+Your move for A1 (the enemy chooses at the same time):
+
+Reason step by step, then give your move as \boxed{...}.

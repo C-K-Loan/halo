@@ -1,0 +1,12 @@
+{
+ "a": "model:http://127.0.0.1:8010@crater-model,wrapper=base",
+ "b": "bot:naive:12",
+ "mode": "par_sim",
+ "seats": "parity",
+ "per_type": 30,
+ "max_maps": 96,
+ "rounds": 25,
+ "temperature": 0.6,
+ "top_p": 0.95,
+ "max_tokens": 4096
+}

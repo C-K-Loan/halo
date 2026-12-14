@@ -1,0 +1,72 @@
+# END-TO-END MINI LINEAGE (the author): T2 -> T2_gate -> T4 (kill + resume) + eval slice + upload proof through T6/T8 DROPPED with the question branch; cap 13 USD / 80 min, queue cap 12 USD) the REAL queue runner (tools/queue_runner.py, unchanged) and the REAL hand-overs, on ONE H100:2 container.
+# The queue runner runs INSIDE the container (tools/modal_app.py::minilineage -> execute_minilineage); the local runner (tools/modal_session.py --mode mini) holds the 15 USD / 90 min cap, STOP, heartbeat.
+# Run (container side, what execute_minilineage does):  python3 tools/queue_runner.py run --config THIS --workdir W --gpus 2 --min-free-gb 0 --rate-usd-per-hour 4.75 --poll 5
+# ACCOUNTING: every stage is gpus: 2 on purpose. The container bills BOTH GPUs for its whole wall (2 x 4.75 = 9.50 USD/h) whatever a stage uses; queue_runner charges rate x len(gpu_ids), so gpus 2 = exact bill.
+#   T2 (SFT) really uses GPU 0 only (train_stage.sh takes the first id), the gate serves vLLM on GPU 0, the RL stages: trainer GPU 0, vLLM GPU 1 recipe).
+# max_attempts 1 everywhere = fail-fast (a failed stage writes STOP; nothing after it starts). The slice/proof stages are LAST in the order, so a failure there stops nothing that matters. No final_evals.
+# HAND-OVERS (train_stage.sh derives the parent weights = newest ckpt/checkpoint-* of --parent): T4 <- T2_sft,  The gate serves T2_sft/FINAL_PATH.
+# SMOKE OVERRIDES (--set key=json, applied by minilineage.py via smoke_helpers render-config on the REAL template; part of the spec hash, so a changed override cannot reuse a stale DONE):
+#   all: 2 UPDATES step-unit fix: Halo counts OPTIMIZER STEPS; T4 trains each collection twice = 2 steps per update, so max_steps 4 = 2 collections; T6 has 1 step per update, max_steps 2 = 2 updates; T2 is plain SFT steps), logging, persample, provenance, completions saving stay ON (not overridden).
+#   T2:  save_steps 2 = ONE 7.7 GB weights-only save at the final step (the reload in vLLM is the gate); model_name_or_path = the base copy on the Volume (/mnt/crater/base, fetch_base) so the GPU box never downloads 7.7 GB from HF.
+#   T4:  max_steps 4, save_steps 2, full_state_every 2 + full_state_at_steps [4]: full state after update 1 (step 2, rolling) and at update 2 (step 4; the update-1 state is demoted: weights stay, optimizer goes) = the whole rolling path;
+#        moves_per_update 64 (real 128): same whole-game collection, same 16-row blocks and 2 iterations, half the rows to train = about 1-3 min less per update (JUDGEMENT, not measured); NOTE 128 = full fidelity if time allows.
+#        save_steps 2 + full_state_every 2 (no step-1 save: the step-2 full state contains the weights). KL reference = the T2 weights (model_name_or_path = parent) unchanged.
+#   gate the REAL gate code path = tools/rented_eval.sh `check_format serve games gate stop-server --light 8 --rounds 6 --stage2-games 8 --two-stage --no-setup` with the container layout env (VLLM_CMD vllm-serve, CLIENT_PY, EVAL_OUT on the Volume):
+#        same script, same thresholds machinery (rented_eval_helper.gate_verdict) as T2_gate/T6_gate of the full run; only the game count (8 instead of 40, 8 stage-2 games instead of 40) and the rounds (6 instead of 25) are parameters. A 2-step model is expected to FAIL the real
+#        thresholds: PASS or FAIL both prove the path; hard failures = serve/games/report/verdict-file did not happen.
+#   T2_evalslice ONE real evaluation slice on Modal): vLLM serve of the T2 weights + the transfer evaluation on 50 items (seed 20261217) through the same rented_eval.sh stages. The GPQA-derived items come from the PRIVATE Volume
+#        crater-private-items (mounted read-only only in this container; the author uploads them once with `modal volume put`), never from the image/git/HF. Budget 4-10 min (likely 5). Together with the gate (8 games vs the bot) = the evaluation slice.
+#   T2_uploadproof upload of the T2 final weights (7.7 GB) to a PRIVATE test repo <hf-user>/crater-upload-test (token = Modal secret hf-token; never public), verify (list + sizes + sha256), pull back + verify, vLLM loads the PULLED copy (smoke generation),
+#        copy-off pack + verify of the T2 stage dir. Time budget 5-22 min (likely 11; upload 3-10 min unmeasured, 100-300 MB/s); upload_mb_s goes into measured.json. Behind the same --go; `--no-upload-proof` = plan only (dry run). The test repo is left private (delete only if the author says).
+#   COST/CAP without T6/T8 the likely total is 46-53 min = 7.4-8.4 USD (lo 25-29 / hi 88-98 min = 13.9-15.5 USD): cap 20 USD / 120 min -> 13 USD / 80 min (queue cap 12 USD, Modal timeout 90 min), the same 1.5 x likely margin. NEEDS the author's go.
+lineage: crater1-minilineage
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+notify_cmd: "echo NOTIFY {message}"
+stages:
+  - name: T2_sft
+    kind: train
+    gpus: 2
+    est_hours: 0.12
+    max_attempts: 1
+    cmd: >-
+      python3 {home}/Agent/career/workspace/crater/tools/minilineage.py stage --stage {stage} --kind sft
+      --tpl {home}/Agent/career/workspace/crater/results/configs/T2_sft.yaml --stage-dir {stage_dir} --workdir {workdir}
+      --data {home}/Agent/career/workspace/crater/results/crater15_dataset/sft_n1_273.jsonl
+      --set max_steps=40 --set save_steps=10 --set 'model_name_or_path="/mnt/crater/base"'
+  - name: T2_gate
+    kind: gate
+    gpus: 2
+    est_hours: 0.25
+    max_attempts: 1
+    needs: [T2_sft]
+    cmd: >-
+      python3 {home}/Agent/career/workspace/crater/tools/minilineage.py gate --stage {stage} --stage-dir {stage_dir} --workdir {workdir}
+      --parent {dir[T2_sft]} --games 8 --rounds 6 --valid-share-soft
+  - name: T4_selfplay
+    kind: train
+    gpus: 2
+    est_hours: 0.3
+    max_attempts: 1
+    needs: [T2_gate]
+    cmd: >-
+      python3 {home}/Agent/career/workspace/crater/tools/minilineage.py stage --stage {stage} --kind rl
+      --tpl {home}/Agent/career/workspace/crater/results/configs/T4_selfplay.yaml --stage-dir {stage_dir} --workdir {workdir} --parent {dir[T2_sft]}
+      --kill-after-first-state
+      --set max_steps=4 --set save_steps=2 --set full_state_every=2 --set 'full_state_at_steps=[4]' --set moves_per_update=64
+  - name: T2_evalslice
+    kind: eval
+    gpus: 2
+    est_hours: 0.12
+    max_attempts: 1
+    needs: [T2_gate]
+    cmd: >-
+      python3 {home}/Agent/career/workspace/crater/tools/minilineage.py slice --stage {stage} --stage-dir {stage_dir} --workdir {workdir} --parent {dir[T2_sft]} --transfer-limit 50
+  - name: T2_uploadproof
+    kind: eval
+    gpus: 2
+    est_hours: 0.3
+    max_attempts: 1
+    needs: [T2_gate]
+    cmd: >-
+      python3 {home}/Agent/career/workspace/crater/tools/minilineage.py proof --stage {stage} --stage-dir {stage_dir} --workdir {workdir} --parent {dir[T2_sft]}

@@ -1,0 +1,15 @@
+# Crater 1.5 template P3 (No rules: state, history, action list, answer format).
+{GAME_LINE}
+
+Observation:
+{STATE}
+
+{HISTORY}
+
+{ACTIONS}
+
+{ANSWER_JSON}
+
+{YOUR_MOVE}
+
+{INSTRUCTION}

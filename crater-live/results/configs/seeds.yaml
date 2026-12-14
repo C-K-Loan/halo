@@ -1,0 +1,19 @@
+# SEED TABLE (the author decision,. ONE source of truth: tools/preflight.py checks every value below against the training configs, tools/train_stage.sh,
+# tools/rented_eval.sh, probe/transfer_final/run_base_eval.py and the queue yamls (noise_band key + stage commands). A conflicting value is a BLOCKER.
+training:
+  seed: 20261212              # HF set_seed, trainer RNGs, moves_per_update cut seed; T2, T4, T6, T8 configs
+  data_seed: 20261213         # SFT shuffle, RL sampler order; all four configs
+  vllm_seed: 20261214         # rollout vLLM server flag --seed (tools/train_stage.sh VLLM_SEED); no Halo key
+  selfplay_run_seed: 20261215 # environment_kwargs.run_seed of T4 AND T8 (same map stream)
+  selfplay_valid_starts: true # skip self-play maps whose start fails the teacher validity rule; set explicitly in T4_selfplay.yaml and T8_selfplay.yaml
+question_generator_seed: 1    # crater_q_dataset_v1/v2 manifest generator_seed (dataset fixed by sha256)
+evaluation:
+  eval_server_seed: 20261206  # vLLM --seed of the evaluation server (rented_eval.sh) = default per-item transfer seed of run_base_eval.py (E0 original base run)
+  game_maps: results/crater15_eval/manifest.json   # 240 evaluation maps; per-call game seed = map_seed x 1000 + 2 x round + seat (+ --sampling-seed, unused: games once per opponent)
+  transfer_sampling_seeds:    # per-item seed = S + crc32(id); every model is evaluated on the transfer set TWICE; report the MEAN of the two runs
+    base: [20261206, 20261216]   # E0 original run + the gpuhost noise-band run (seed 20261216 was used there; reconciliation)
+    T2: [20261217, 20261218]
+    T4: [20261217, 20261218]
+    T6: [20261217, 20261218]
+    T8: [20261217, 20261218]
+qa_calibration_seed: 20261216 # tools/qa_calibration.py default (question-set calibration; unrelated to the base transfer noise run, same number)

@@ -1,0 +1,64 @@
+# curve eval of T4b: 40-game validity gates at updates 10..50 (weights-only checkpoint-20..100) and the lean set at the end. All manual, NOT RUN.
+run_id: lineage1
+lineage: crater1-modal-T4b
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+notify_cmd: "echo NOTIFY {message}"
+stages:
+  - name: T4b_gate_u10
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    max_attempts: 1
+    manual: true
+    bill_after_file: GPU_STARTED   # the CPU-side wait for the checkpoint is not billed
+    cmd: "bash -c 'until modal volume ls crater W/stages/T4b_selfplay_base/ckpt/checkpoint-20/trainer_state.json >/dev/null 2>&1; do sleep 120; done; sleep 60; touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T4b_gate_u20
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    max_attempts: 1
+    manual: true
+    bill_after_file: GPU_STARTED   # the CPU-side wait for the checkpoint is not billed
+    cmd: "bash -c 'until modal volume ls crater W/stages/T4b_selfplay_base/ckpt/checkpoint-40/trainer_state.json >/dev/null 2>&1; do sleep 120; done; sleep 60; touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T4b_gate_u30
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    max_attempts: 1
+    manual: true
+    bill_after_file: GPU_STARTED   # the CPU-side wait for the checkpoint is not billed
+    cmd: "bash -c 'until modal volume ls crater W/stages/T4b_selfplay_base/ckpt/checkpoint-60/trainer_state.json >/dev/null 2>&1; do sleep 120; done; sleep 60; touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T4b_gate_u40
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    max_attempts: 1
+    manual: true
+    bill_after_file: GPU_STARTED   # the CPU-side wait for the checkpoint is not billed
+    cmd: "bash -c 'until modal volume ls crater W/stages/T4b_selfplay_base/ckpt/checkpoint-80/trainer_state.json >/dev/null 2>&1; do sleep 120; done; sleep 60; touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T4b_gate_u50
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    max_attempts: 1
+    manual: true
+    bill_after_file: GPU_STARTED   # the CPU-side wait for the checkpoint is not billed
+    cmd: "bash -c 'until modal volume ls crater W/stages/T4b_selfplay_base/ckpt/checkpoint-100/trainer_state.json >/dev/null 2>&1; do sleep 120; done; sleep 60; touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T4b_eval
+    kind: eval
+    gpus: 1
+    est_hours: 0.5
+    max_attempts: 1
+    manual: true
+    needs: [T4b_gate_u50]
+    bill_after_file: GPU_STARTED
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+  - name: T4b_eval_copyoff
+    kind: copyoff
+    gpus: 0
+    est_hours: 0.2
+    max_attempts: 1
+    needs: [T4b_eval]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T4b_gate_u10 --private yes ; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T4b_gate_u20 --private yes ; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T4b_gate_u30 --private yes ; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T4b_gate_u40 --private yes ; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T4b_gate_u50 --private yes ; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T4b_eval --private yes ) || {{ echo "WARNING: T4b_eval_copyoff failed: T4b gate/eval results only on the Volume" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true

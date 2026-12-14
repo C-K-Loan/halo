@@ -1,0 +1,20 @@
+# ablation arm A1 (A1_condensed) of the teacher SFT: SFT (same recipe as T2_sft, only the data file differs) then LEAN eval. Own workdir W_A1. Launch only per the guard (T4 first step logged + headroom).
+run_id: lineage1
+lineage: crater1-modal-A1
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+notify_cmd: "echo NOTIFY {message}"
+stages:
+  - name: A1_condensed_sft
+    kind: train
+    gpus: 1
+    est_hours: 0.7
+    max_attempts: 1
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+  - name: A1_eval
+    kind: eval
+    gpus: 1
+    est_hours: 0.4
+    needs: [A1_condensed_sft]
+    max_attempts: 1
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"

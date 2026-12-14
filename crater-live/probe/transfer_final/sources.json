@@ -1,0 +1,176 @@
+{
+ "version": "transfer-final",
+ "seed": "20261206",
+ "part_A": {
+  "seed": "20261206",
+  "sources": {
+   "MATH-500": {
+    "repo": "HuggingFaceH4/MATH-500",
+    "commit": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+    "file": "test.jsonl",
+    "licence": "none in card (MATH is MIT; PRM800K split MIT)",
+    "note": "500 items, levels 1-5, 7 subjects",
+    "sha256": "35dc41080a3680858b27fa7e0533d2d547825316fc5dafe5d316f4ccc5a06132",
+    "bytes": 446564,
+    "local": "../transfer_v3/cache/math500.jsonl"
+   },
+   "GSM8K": {
+    "repo": "openai/gsm8k",
+    "commit": "740312add88f781978c0658806c59bc2815b9866",
+    "file": "main/test-00000-of-00001.parquet",
+    "licence": "MIT",
+    "note": "test split, 1319 items",
+    "sha256": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59",
+    "bytes": 419088,
+    "local": "../transfer_v3/cache/gsm8k_test.parquet"
+   },
+   "AMC23": {
+    "repo": "math-ai/amc23",
+    "commit": "80815d37005feb82cd7f8fbc6901d5d3eff43057",
+    "file": "test-00000-of-00001.parquet",
+    "licence": "none declared (AoPS wiki problems, 2023 AMC 12A/B)",
+    "note": "40 items, numeric answers",
+    "sha256": "b696e87ba47be4e879a60fd4ef1d4aa522ba78c5ae013c6aff5cc9788a397c5e",
+    "bytes": 11935,
+    "local": "../transfer_v3/cache/amc23.parquet"
+   },
+   "AIME24": {
+    "repo": "math-ai/aime24",
+    "commit": "83a7f387baaa524a8bda0022eac0541582297103",
+    "file": "test-00000-of-00001.parquet",
+    "licence": "apache-2.0",
+    "note": "30 items (2024 AIME I+II), integer answers 0-999",
+    "sha256": "2602156eb2a0ab64393dc46617a3bfee3451ae3c985a7ea6ac2b55436e094a38",
+    "bytes": 11183,
+    "local": "../transfer_v3/cache/aime24.parquet"
+   },
+   "MMLU-Pro": {
+    "repo": "TIGER-Lab/MMLU-Pro",
+    "commit": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+    "file": "data/test-00000-of-00001.parquet",
+    "licence": "mit",
+    "sha256": "0e24a191921c2f453518a537a8b2117bd137e7714d4ef1565e9ba06c1ecb9ad8",
+    "bytes": 4144185,
+    "items_total": 12032,
+    "local": "cache/mmlu_pro_test.parquet"
+   }
+  },
+  "mix": {
+   "MATH-500": "200 (40 per level)",
+   "GSM8K": 150,
+   "MMLU-Pro": "80 {'math': 14, 'physics': 14, 'chemistry': 13, 'engineering': 13, 'computer science': 13, 'biology': 13}",
+   "AMC23": "40 (all)",
+   "AIME24": "30 (all)"
+  },
+  "left_out": "GPQA-Diamond (gated; pending the author)"
+ },
+ "part_B": {
+  "seed": "20261206",
+  "rule": "numeric or multiple-choice only; proportional to eligible pool size",
+  "sources": {
+   "JEEBench-physics": {
+    "repo": "daman1209arora/jeebench",
+    "commit": "d070d1113c",
+    "file": "test.json",
+    "licence": "mit (HF card)",
+    "sha256": "c9e46ee7585ff83711e89f18e067ee447c88c08602f837b328c5a169c3011de0",
+    "bytes": 374599,
+    "local": "cache/jeebench_test.json",
+    "eligible_pool": 123,
+    "eligible_by_type": {
+     "mcq": 27,
+     "mcq-multi": 41,
+     "numeric": 55
+    },
+    "allocated": 50,
+    "sampled_by_type": {
+     "mcq-multi": 21,
+     "numeric": 18,
+     "mcq": 11
+    },
+    "total_items": 123,
+    "excluded_by_type": {}
+   },
+   "PHYSICS-en": {
+    "repo": "desimfj/PHYSICS",
+    "commit": "6479757368",
+    "file": "data/test.jsonl",
+    "licence": "mit (HF card)",
+    "sha256": "096b4d7f73d3674fdbccc3f4f915e939df3bd5ce7aa6276f5bba386195ea51fc",
+    "bytes": 3216425,
+    "local": "cache/physics_test.jsonl",
+    "eligible_pool": 313,
+    "eligible_by_type": {
+     "numeric": 266,
+     "mcq": 45,
+     "mcq-multi": 2
+    },
+    "allocated": 128,
+    "sampled_by_type": {
+     "numeric": 107,
+     "mcq": 21
+    },
+    "total_items": 1000,
+    "excluded_by_type": {
+     "multi-part": 364,
+     "numerical but symbolic": 31,
+     "expression": 233,
+     "equation": 40,
+     "open-end": 11,
+     "t/f": 5,
+     "mcq unparsable": 1,
+     "interval": 2
+    }
+   },
+   "OlympiadBench-physics": {
+    "repo": "Hothan/OlympiadBench",
+    "commit": "91184b5213",
+    "file": "OlympiadBench/OE_TO_physics_en_COMP/OE_TO_physics_en_COMP.parquet",
+    "licence": "apache-2.0 (HF card)",
+    "sha256": "69c45e28ff9d8cf2e385d1b298e9ef2264dfa83755cac956d3e3e7b37e4ce4f6",
+    "bytes": 337513,
+    "local": "cache/olympiad_oe_to_physics_en_comp.parquet",
+    "eligible_pool": 101,
+    "eligible_by_type": {
+     "numeric": 101
+    },
+    "allocated": 41,
+    "sampled_by_type": {
+     "numeric": 41
+    },
+    "total_items": 236,
+    "excluded_by_type": {
+     "numerical but symbolic/unparsed": 3,
+     "expression": 114,
+     "equation": 3,
+     "multiple-answer flag": 9,
+     "multi-part": 3,
+     "expression,numerical": 1,
+     "numerical,expression": 1,
+     "equation,numerical": 1
+    }
+   },
+   "IPhO": {
+    "repo": "asatpath/Sim2Reason-Data",
+    "commit": "5b4039c6b6",
+    "file": "ipho_numeric_validation.parquet",
+    "licence": "NONE declared on the HF dataset; underlying IPhO problems are (c) the IPhO organisers; the 77-item filter is Sim2Reason's",
+    "sha256": "bebf6a568f4b4e8a620cd7c63b6aa359b72b44ac38e2fdde5500f1a7f7c41b1c",
+    "bytes": 64862,
+    "local": "cache/ipho_numeric_validation.parquet",
+    "eligible_pool": 77,
+    "eligible_by_type": {
+     "numeric": 77
+    },
+    "allocated": 31,
+    "sampled_by_type": {
+     "numeric": 31
+    },
+    "total_items": 77,
+    "excluded_by_type": {}
+   }
+  }
+ },
+ "left_out": "GPQA-Diamond (gated; pending the author)",
+ "public_policy": "see PRIVATE_FILES; ids + load_items.py are public, plaintext items and cache/ are local only"
+}

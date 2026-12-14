@@ -1,0 +1,16 @@
+# Crater 1.5 template P5 (Short rules, compact non-JSON answer). Parser: parse.parse_compact.
+#% grammar=compact
+{GAME_LINE}
+
+{RULES_SHORT_COMPACT}
+
+{ANSWER_COMPACT}
+
+Observation:
+{STATE}
+
+{HISTORY}
+
+{YOUR_MOVE}
+
+{INSTRUCTION}

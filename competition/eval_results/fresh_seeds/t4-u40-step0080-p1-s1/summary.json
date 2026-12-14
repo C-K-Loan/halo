@@ -1,0 +1,181 @@
+{
+ "games": 96,
+ "overall": {
+  "n": 96,
+  "win": 7,
+  "draw": 8,
+  "loss": 81,
+  "score": 0.1146,
+  "win_rate": 0.0729,
+  "wilson95": [
+   0.0652,
+   0.1936
+  ]
+ },
+ "map_bootstrap": {
+  "maps": 96,
+  "mean": 0.1146,
+  "ci95": [
+   0.0625,
+   0.1719
+  ],
+  "reps": 10000,
+  "seed": 1
+ },
+ "by_type": {
+  "T1": {
+   "n": 12,
+   "win": 0,
+   "draw": 0,
+   "loss": 12,
+   "score": 0.0,
+   "win_rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.2425
+   ]
+  },
+  "T2": {
+   "n": 12,
+   "win": 1,
+   "draw": 1,
+   "loss": 10,
+   "score": 0.125,
+   "win_rate": 0.0833,
+   "wilson95": [
+    0.0294,
+    0.4025
+   ]
+  },
+  "T3": {
+   "n": 12,
+   "win": 1,
+   "draw": 1,
+   "loss": 10,
+   "score": 0.125,
+   "win_rate": 0.0833,
+   "wilson95": [
+    0.0294,
+    0.4025
+   ]
+  },
+  "T4": {
+   "n": 12,
+   "win": 0,
+   "draw": 1,
+   "loss": 11,
+   "score": 0.0417,
+   "win_rate": 0.0,
+   "wilson95": [
+    0.0044,
+    0.3013
+   ]
+  },
+  "T5": {
+   "n": 12,
+   "win": 1,
+   "draw": 2,
+   "loss": 9,
+   "score": 0.1667,
+   "win_rate": 0.0833,
+   "wilson95": [
+    0.047,
+    0.448
+   ]
+  },
+  "T6": {
+   "n": 12,
+   "win": 1,
+   "draw": 0,
+   "loss": 11,
+   "score": 0.0833,
+   "win_rate": 0.0833,
+   "wilson95": [
+    0.0149,
+    0.3539
+   ]
+  },
+  "T7": {
+   "n": 12,
+   "win": 2,
+   "draw": 2,
+   "loss": 8,
+   "score": 0.25,
+   "win_rate": 0.1667,
+   "wilson95": [
+    0.0889,
+    0.5323
+   ]
+  },
+  "T8": {
+   "n": 12,
+   "win": 1,
+   "draw": 1,
+   "loss": 10,
+   "score": 0.125,
+   "win_rate": 0.0833,
+   "wilson95": [
+    0.0294,
+    0.4025
+   ]
+  }
+ },
+ "by_seat": {
+  "A_as_seat_0": {
+   "n": 48,
+   "win": 4,
+   "draw": 2,
+   "loss": 42,
+   "score": 0.1042,
+   "win_rate": 0.0833,
+   "wilson95": [
+    0.0453,
+    0.2217
+   ]
+  },
+  "A_as_seat_1": {
+   "n": 48,
+   "win": 3,
+   "draw": 6,
+   "loss": 39,
+   "score": 0.125,
+   "win_rate": 0.0625,
+   "wilson95": [
+    0.0586,
+    0.247
+   ]
+  }
+ },
+ "end_kinds": {
+  "kill": 76,
+  "invalid": 8,
+  "double_kill": 8,
+  "cap": 4
+ },
+ "a_invalid_end_share": 0.0833,
+ "b_invalid_end_share": 0.0,
+ "mean_rounds": 8.78,
+ "draw_share": 0.0833,
+ "config": {
+  "a": "model:http://127.0.0.1:8010@crater-model,wrapper=base",
+  "b": "bot:naive:12",
+  "mode": "par_sim",
+  "seats": "parity",
+  "per_type": 30,
+  "max_maps": 96,
+  "rounds": 25,
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "max_tokens": 4096
+ },
+ "failed_calls": [],
+ "usd": 0.0,
+ "a_tokens_out": 678505,
+ "b_tokens_out": 0,
+ "a_calls": 851,
+ "a_invalid_replies": 8,
+ "wall_seconds_this_session": 753.6,
+ "written": "2026-12-14T03:13:19.226090+00:00",
+ "manifest_sha256": "9327b39b2e5b8246723f8b0f259e2bdc7ac07a64b56dabc326c74f78af4f79d0",
+ "a_invalid_reply_share": 0.0094
+}

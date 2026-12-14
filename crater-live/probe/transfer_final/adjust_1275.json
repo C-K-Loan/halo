@@ -1,0 +1,55 @@
+{
+ "set": "crater-eval-1275",
+ "seed": "20261206",
+ "how": "items_A.jsonl and items_B.jsonl are NOT edited. The 1,275 set = items_A minus drop_ids + items_B + items_C.",
+ "drop_ids": {
+  "GSM8K": [
+   "tf-gsm8k-0010",
+   "tf-gsm8k-0017",
+   "tf-gsm8k-0109",
+   "tf-gsm8k-0197",
+   "tf-gsm8k-0258",
+   "tf-gsm8k-0278",
+   "tf-gsm8k-0292",
+   "tf-gsm8k-0365",
+   "tf-gsm8k-0438",
+   "tf-gsm8k-0443",
+   "tf-gsm8k-0476",
+   "tf-gsm8k-0499",
+   "tf-gsm8k-0572",
+   "tf-gsm8k-0609",
+   "tf-gsm8k-0675",
+   "tf-gsm8k-0678",
+   "tf-gsm8k-0682",
+   "tf-gsm8k-0806",
+   "tf-gsm8k-1004",
+   "tf-gsm8k-1027",
+   "tf-gsm8k-1038",
+   "tf-gsm8k-1121",
+   "tf-gsm8k-1167",
+   "tf-gsm8k-1219",
+   "tf-gsm8k-1311"
+  ]
+ },
+ "gsm8k_kept": 125,
+ "math500": {
+  "in_A": 200,
+  "added_in_C": 50,
+  "total": 250,
+  "extra_by_level": {
+   "1": 0,
+   "2": 8,
+   "3": 11,
+   "4": 15,
+   "5": 16
+  },
+  "remaining_pool_by_level": {
+   "1": 3,
+   "2": 50,
+   "3": 65,
+   "4": 88,
+   "5": 94
+  },
+  "note": "level 1 has 43 items in MATH-500, 40 used in A: 50-per-level is impossible; extra drawn proportional to the remaining pool (largest remainder)"
+ }
+}

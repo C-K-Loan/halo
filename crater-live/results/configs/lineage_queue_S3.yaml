@@ -1,0 +1,87 @@
+# THIRD transfer seed 20261219 (both scorings later via lenient_option_regrade on the private host), optional queue W_S3, started by tmux s3guard only AFTER the T4 final evals; each stage re-checks the headroom guard (NEED 6 = its own ~1.5 + 4.5 kept free for T4b)
+run_id: lineage1
+lineage: crater1-modal-S3
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+notify_cmd: "echo NOTIFY {message}"
+stages:
+  - name: BASE_eval_transfer_s3
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    max_attempts: 1
+    optional: true
+    bill_after_file: GPU_STARTED
+    cmd: "bash -c 'bash {home}/Agent/career/workspace/crater/tools/headroom_guard.sh 6 || exit 9; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T2_step25_s3
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    max_attempts: 1
+    optional: true
+    bill_after_file: GPU_STARTED
+    cmd: "bash -c 'bash {home}/Agent/career/workspace/crater/tools/headroom_guard.sh 6 || exit 9; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T2_eval_s3
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    max_attempts: 1
+    optional: true
+    bill_after_file: GPU_STARTED
+    cmd: "bash -c 'bash {home}/Agent/career/workspace/crater/tools/headroom_guard.sh 6 || exit 9; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T4_eval_s3
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    max_attempts: 1
+    optional: true
+    bill_after_file: GPU_STARTED
+    cmd: "bash -c 'bash {home}/Agent/career/workspace/crater/tools/headroom_guard.sh 6 || exit 9; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T2_gs_s17
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    max_attempts: 1
+    optional: true
+    bill_after_file: GPU_STARTED
+    cmd: "bash -c 'bash {home}/Agent/career/workspace/crater/tools/headroom_guard.sh 6 || exit 9; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T2_gs_s18
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    max_attempts: 1
+    optional: true
+    bill_after_file: GPU_STARTED
+    cmd: "bash -c 'bash {home}/Agent/career/workspace/crater/tools/headroom_guard.sh 6 || exit 9; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T2c25_gs_s17
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    max_attempts: 1
+    optional: true
+    bill_after_file: GPU_STARTED
+    cmd: "bash -c 'bash {home}/Agent/career/workspace/crater/tools/headroom_guard.sh 6 || exit 9; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T2c25_gs_s18
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    max_attempts: 1
+    optional: true
+    bill_after_file: GPU_STARTED
+    cmd: "bash -c 'bash {home}/Agent/career/workspace/crater/tools/headroom_guard.sh 6 || exit 9; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T4_gs_s17
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    max_attempts: 1
+    optional: true
+    bill_after_file: GPU_STARTED
+    cmd: "bash -c 'bash {home}/Agent/career/workspace/crater/tools/headroom_guard.sh 6 || exit 9; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T4_gs_s18
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    max_attempts: 1
+    optional: true
+    bill_after_file: GPU_STARTED
+    cmd: "bash -c 'bash {home}/Agent/career/workspace/crater/tools/headroom_guard.sh 6 || exit 9; modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"

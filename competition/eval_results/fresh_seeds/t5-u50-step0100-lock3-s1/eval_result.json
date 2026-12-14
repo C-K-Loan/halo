@@ -1,0 +1,32 @@
+{
+ "model": "CKL/agent-armageddon-t5-ckpts@ckpt/step-0100",
+ "ruleset": "lock3",
+ "rounds_cap": 15,
+ "seed": 1,
+ "opponent": "bot:naive:12",
+ "games": 96,
+ "win": 2,
+ "draw": 0,
+ "loss": 94,
+ "score": 0.0208,
+ "wilson95": [
+  0.0057,
+  0.0728
+ ],
+ "map_bootstrap95": [
+  0.0,
+  0.0521
+ ],
+ "mean_rounds": 3.31,
+ "invalid_reply_share": 0.1949,
+ "fresh_maps": {
+  "base": 60000000,
+  "per_type": 12,
+  "manifest_sha256": "9327b39b2e5b8246723f8b0f259e2bdc7ac07a64b56dabc326c74f78af4f79d0"
+ },
+ "prompt_lock_sha256": "0fcebdf0d815fc1d2ab4f50ea75a4effe36a936153b945e724f15089540f8a8b",
+ "own_invalid_games": 77,
+ "hit_rate": 0.0548,
+ "base_model": "mistralai/Ministral-3-3B-Base-2512@6f9c4b12a95b139af68670a6713616b757923735",
+ "minutes": 10.4
+}

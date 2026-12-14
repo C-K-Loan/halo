@@ -1,0 +1,6 @@
+# Files the PUBLIC build must strip (local only). One path per line, relative to probe/transfer_final/.
+items_A.jsonl
+items_B.jsonl
+cache/
+# ids_A.json, sources_A.json, sources.json, load_items.py, README.md, tests stay public.
+items_C.jsonl

@@ -1,0 +1,494 @@
+<!-- KB widget file. Loaded by a fence with the info string: widget src=widgets/transfer-sunburst.html
+     Runs in a sandboxed iframe. The viewer injects its colour variables: --bg --fg --mut --line --card --acc --sel --chrome --sans --mono
+     Three-ring sunburst of the transfer eval set: category > dataset > subset. Plain SVG and vanilla JS, no external requests.
+     One set (the final 1,275 items) and three tabs (change vs base, items, confidence per dataset). CHG = paired change vs base per model, copied from results/transfer_by_bench.csv.
+     To change the data, edit the DATA object at the top of the script (strict JSON). Subset items must sum to the dataset's items. -->
+<style>
+  :root{--bg:#fff;--fg:#16181d;--mut:#5d636e;--line:#d5d8de;--card:#fff;--acc:#3f86e0;--sel:#eceef2;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,Menlo,monospace}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans)}
+  .sb-main{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-start}
+  .sb-pie{flex:1 1 340px;min-width:0}
+  .sb-side{flex:1 1 300px;min-width:0}
+  .sb-side table{margin-top:0;font-size:12px;color:#16181d}
+  .sb-side caption{padding-top:0}
+  .sb-side tr.tier td{font-weight:700}
+  .sb-side tr.bench td:first-child{padding-left:16px}
+  .sb-side td{border-bottom:1px solid #fff}
+  @media (max-width:760px){.sb-pie,.sb-side{flex:1 1 100%}}
+  .sb{position:relative;min-width:296px}
+  .sb-ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:6px}
+  .sb-seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+  .sb-seg button{border:0;background:none;color:var(--mut);padding:3px 10px;font-size:12.5px;line-height:1.5;cursor:pointer}
+  .sb-seg button+button{border-left:1px solid var(--line)}
+  .sb-seg button:hover{color:var(--fg)}
+  .sb-seg button[aria-pressed=true]{background:var(--sel);color:var(--fg);font-weight:600}
+  .sb-seg button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+  .sb-chart{position:relative}
+  .sb svg{display:block;margin:0 auto;overflow:visible}
+  .sb .arc{cursor:default;outline:none;transition:opacity .12s}
+  .sb .arc.cat{cursor:pointer}
+  .sb .arc .f{stroke:var(--card);stroke-width:1.5}
+  .sb .arc .dash{fill:none;stroke:#16181d;stroke-width:1.1;stroke-dasharray:4 3;pointer-events:none}
+  .sb .arc .hx{stroke:none;pointer-events:none}
+  .sb svg.dim .arc:not(.on){opacity:.3}
+  .sb .arc:focus-visible .f{stroke:var(--fg);stroke-width:2.5}
+  .sb .lab{pointer-events:none;fill:#16181d;font-family:var(--sans)}
+  .sb .hub{cursor:pointer;outline:none}
+  .sb .hub circle{fill:var(--card);stroke:var(--line);stroke-width:1}
+  .sb .hub:hover circle,.sb .hub:focus-visible circle{fill:var(--sel)}
+  .sb .hub:focus-visible circle{stroke:var(--fg);stroke-width:2}
+  .sb .hub text{text-anchor:middle;font-family:var(--sans);pointer-events:none}
+  .sb .hub .h1{fill:var(--mut)}.sb .hub .h2{fill:var(--fg);font-weight:700}.sb .hub .h3{fill:var(--mut)}
+  .sb-tip{position:absolute;z-index:2;display:none;max-width:250px;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg);
+    font-size:12px;line-height:1.4;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+  .sb-tip b{display:block;font-size:13px}
+  .sb-tip span{display:block;color:var(--mut)}
+  .sb-tip .v{color:var(--fg)}
+  .sb-leg{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;margin:6px 0 2px;font-size:12px;color:var(--fg)}
+  .sb-leg span{display:inline-flex;align-items:center;gap:5px}
+  .sb-leg svg{margin:0;flex:none}
+  .sb-selw{font-size:12.5px;color:var(--mut)}
+  .sb-selw select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 4px}
+  .sb-selw[hidden]{display:none}
+  .sb-cap{display:inline-block;padding:1px 8px;border:1px dashed var(--mut);border-radius:7px;font-size:12px;line-height:1.5;color:var(--fg)}
+  .sb-cap[hidden]{display:none}
+  .sb-note{margin:0 0 6px;font-size:12px;line-height:1.4;color:var(--mut)}
+  .sb caption{caption-side:top;text-align:left;padding:8px 6px 2px;font-size:12.5px;font-weight:600;color:var(--fg)}
+  .sb-hint{margin:2px 0 6px;text-align:center;font-size:11.5px;color:var(--mut)}
+  .sb-err{margin:0 0 6px;padding:4px 8px;border:1px solid var(--fg);border-radius:6px;font-size:12.5px}
+  .sb details{border-top:1px solid var(--line);padding-top:6px}
+  .sb summary{cursor:pointer;font-size:12.5px;color:var(--mut)}
+  .sb summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+  .sb table{width:100%;border-collapse:collapse;margin-top:6px;font-size:12px}
+  .sb th,.sb td{padding:2px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .sb th{color:var(--mut);font-weight:600}
+  .sb td.n,.sb th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .sb tfoot td{font-weight:600}
+  .sb .tw{overflow-x:auto}
+</style>
+<div class="sb" id="sb">
+  <div class="sb-ctl">
+    <label class="sb-selw" id="sb-selw">Model <select id="sb-sel" aria-label="Model"></select></label>
+  </div>
+  <p class="sb-note" id="sb-meta">Final set, 1,275 items (manifest sha256 b078a64e7414): General 80 / Maths 445 / Physics 250 / Near transfer 500.</p>
+  <p class="sb-note" id="sb-note"></p>
+  <div class="sb-main">
+  <div class="sb-pie" id="sb-pie">
+  <div class="sb-chart" id="sb-chart"><div class="sb-tip" id="sb-tip" role="status"></div></div>
+  <div class="sb-leg" id="sb-leg"></div>
+  </div>
+  <div class="sb-side" id="sb-side"></div>
+  </div>
+  <p class="sb-note" id="sb-foot" style="text-align:center">Reasoning-Gym: a single-seed gain for one model did not hold on 5 seeds (0.093 vs 0.081 base, difference within noise).</p>
+  <p class="sb-hint">Rings from the centre: category, dataset, subset. Click a category to zoom in, the centre (or Esc) to zoom out.</p>
+  <p class="sb-note" style="text-align:center">AIME24 and AMC23 are sampled 8 times per item; scores are item-weighted.</p>
+</div>
+<script>
+  /* Data. Strict JSON, edit by hand. "items" of a dataset must equal the sum of its subsets (an empty "subsets" list = one outer segment).
+     "samples" = generations per item. "rule" = the widest 95 percent interval a core dataset may have.
+     View "today": subset counts were counted from probe/transfer_final/items_A.jsonl and items_B.jsonl (2026-12-11).
+     View "proposed": dataset sizes from the note section "Proposed final set (proposal, not decided)". Where a dataset changes size the subset
+     counts are a planned split ("planned": true): MATH-500 keeps today's subject proportions (x 1.25, largest remainder), the near-transfer
+     tasks are split evenly. Near-transfer task lists come from the notes in kb/notes/benchmarks/. */
+  var CHG = {"base":{"All pooled":[0.3676,1275,null,null,null],"General":[0.425,80,null,null,null],"General / MMLU-Pro":[0.425,80,null,null,null],"Maths":[0.6197,445,null,null,null],"Maths / AIME24":[0.0375,30,null,null,null],"Maths / AMC23":[0.3156,40,null,null,null],"Maths / GSM8K":[0.88,125,null,null,null],"Maths / MATH-500":[0.608,250,null,null,null],"Near transfer":[0.264,500,null,null,null],"Near transfer / ACPBench":[0.512,125,null,null,null],"Near transfer / Reasoning-Gym":[0.056,250,null,null,null],"Near transfer / SpatialEval-text":[0.432,125,null,null,null],"Physics":[0.108,250,null,null,null],"Physics / IPhO":[0.0,31,null,null,null],"Physics / JEEBench-physics":[0.18,50,null,null,null],"Physics / OlympiadBench-physics":[0.0,41,null,null,null],"Physics / PHYSICS-en":[0.1406,128,null,null,null]},"T2 25":{"All pooled":[0.2964,1275,-0.0713,-0.0958,-0.0458],"General":[0.425,80,0.0,-0.1299,0.127],"General / MMLU-Pro":[0.425,80,0.0,-0.1299,0.127],"Maths":[0.4986,445,-0.1211,-0.1603,-0.0819],"Maths / AIME24":[0.0083,30,-0.0292,-0.0781,0.0042],"Maths / AMC23":[0.1656,40,-0.15,-0.234,-0.0691],"Maths / GSM8K":[0.76,125,-0.12,-0.188,-0.0533],"Maths / MATH-500":[0.48,250,-0.128,-0.1875,-0.0691],"Near transfer":[0.202,500,-0.062,-0.1029,-0.0179],"Near transfer / ACPBench":[0.36,125,-0.152,-0.2612,-0.0435],"Near transfer / Reasoning-Gym":[0.084,250,0.028,-0.0122,0.0722],"Near transfer / SpatialEval-text":[0.28,125,-0.152,-0.2538,-0.0518],"Physics":[0.084,250,-0.024,-0.0681,0.0221],"Physics / IPhO":[0.0,31,0.0,0.0,0.0],"Physics / JEEBench-physics":[0.14,50,-0.04,-0.1739,0.1],"Physics / OlympiadBench-physics":[0.0488,41,0.0488,0.0,0.125],"Physics / PHYSICS-en":[0.0938,128,-0.0469,-0.1111,0.017]},"T2 final":{"All pooled":[0.2325,1275,-0.1351,-0.1621,-0.1081],"General":[0.2875,80,-0.1375,-0.2615,-0.0127],"General / MMLU-Pro":[0.2875,80,-0.1375,-0.2615,-0.0127],"Maths":[0.4169,445,-0.2028,-0.2461,-0.1608],"Maths / AIME24":[0.0,30,-0.0375,-0.0852,-0.0057],"Maths / AMC23":[0.1375,40,-0.1781,-0.2672,-0.0944],"Maths / GSM8K":[0.64,125,-0.24,-0.3259,-0.152],"Maths / MATH-500":[0.4,250,-0.208,-0.2664,-0.1486],"Near transfer":[0.13,500,-0.134,-0.1781,-0.0889],"Near transfer / ACPBench":[0.24,125,-0.272,-0.3833,-0.1562],"Near transfer / Reasoning-Gym":[0.084,250,0.028,-0.012,0.07],"Near transfer / SpatialEval-text":[0.112,125,-0.32,-0.4194,-0.2174],"Physics":[0.092,250,-0.016,-0.0651,0.0328],"Physics / IPhO":[0.0,31,0.0,0.0,0.0],"Physics / JEEBench-physics":[0.14,50,-0.04,-0.186,0.1091],"Physics / OlympiadBench-physics":[0.0488,41,0.0488,0.0,0.125],"Physics / PHYSICS-en":[0.1094,128,-0.0312,-0.1057,0.0397]},"SP s60":{"All pooled":[0.3206,1275,-0.0471,-0.0725,-0.0198],"General":[0.3375,80,-0.0875,-0.2113,0.0361],"General / MMLU-Pro":[0.3375,80,-0.0875,-0.2113,0.0361],"Maths":[0.4781,445,-0.1416,-0.183,-0.101],"Maths / AIME24":[0.0083,30,-0.0292,-0.06,-0.0057],"Maths / AMC23":[0.1625,40,-0.1531,-0.2384,-0.0684],"Maths / GSM8K":[0.736,125,-0.144,-0.2263,-0.062],"Maths / MATH-500":[0.456,250,-0.152,-0.2128,-0.0945],"Near transfer":[0.29,500,0.026,-0.0196,0.0735],"Near transfer / ACPBench":[0.512,125,0.0,-0.1226,0.121],"Near transfer / Reasoning-Gym":[0.108,250,0.052,0.0085,0.096],"Near transfer / SpatialEval-text":[0.432,125,0.0,-0.1092,0.1122],"Physics":[0.096,250,-0.012,-0.0574,0.0339],"Physics / IPhO":[0.0,31,0.0,0.0,0.0],"Physics / JEEBench-physics":[0.14,50,-0.04,-0.1667,0.087],"Physics / OlympiadBench-physics":[0.0732,41,0.0732,0.0,0.1622],"Physics / PHYSICS-en":[0.1094,128,-0.0312,-0.1,0.0385]},"SP u100":{"All pooled":[0.2926,1275,-0.075,-0.1003,-0.049],"General":[0.35,80,-0.075,-0.2031,0.0513],"General / MMLU-Pro":[0.35,80,-0.075,-0.2031,0.0513],"Maths":[0.4475,445,-0.1722,-0.2145,-0.131],"Maths / AIME24":[0.0208,30,-0.0167,-0.05,0.0104],"Maths / AMC23":[0.1875,40,-0.1281,-0.2276,-0.0331],"Maths / GSM8K":[0.656,125,-0.224,-0.3088,-0.1379],"Maths / MATH-500":[0.436,250,-0.172,-0.2328,-0.1138],"Near transfer":[0.246,500,-0.018,-0.061,0.0278],"Near transfer / ACPBench":[0.48,125,-0.032,-0.1491,0.084],"Near transfer / Reasoning-Gym":[0.068,250,0.012,-0.0257,0.05],"Near transfer / SpatialEval-text":[0.368,125,-0.064,-0.1765,0.0483],"Physics":[0.092,250,-0.016,-0.061,0.0283],"Physics / IPhO":[0.0,31,0.0,0.0,0.0],"Physics / JEEBench-physics":[0.16,50,-0.02,-0.1509,0.1111],"Physics / OlympiadBench-physics":[0.0244,41,0.0244,0.0,0.0811],"Physics / PHYSICS-en":[0.1094,128,-0.0312,-0.1034,0.037]},"T2p_b":{"All pooled":[0.2836,1275,-0.084,-0.1092,-0.0588],"General":[0.3375,80,-0.0875,-0.1975,0.0247],"General / MMLU-Pro":[0.3375,80,-0.0875,-0.1975,0.0247],"Maths":[0.489,445,-0.1306,-0.172,-0.0899],"Maths / AIME24":[0.0,30,-0.0375,-0.0852,-0.0057],"Maths / AMC23":[0.1406,40,-0.175,-0.2532,-0.0988],"Maths / GSM8K":[0.68,125,-0.2,-0.2857,-0.1157],"Maths / MATH-500":[0.508,250,-0.1,-0.157,-0.0435],"Near transfer":[0.166,500,-0.098,-0.1423,-0.0536],"Near transfer / ACPBench":[0.272,125,-0.24,-0.354,-0.1223],"Near transfer / Reasoning-Gym":[0.068,250,0.012,-0.03,0.0526],"Near transfer / SpatialEval-text":[0.256,125,-0.176,-0.2761,-0.075],"Physics":[0.136,250,0.028,-0.0159,0.0744],"Physics / IPhO":[0.0,31,0.0,0.0,0.0],"Physics / JEEBench-physics":[0.18,50,0.0,-0.1489,0.15],"Physics / OlympiadBench-physics":[0.0244,41,0.0244,0.0,0.0811],"Physics / PHYSICS-en":[0.1875,128,0.0469,-0.0163,0.1121]},"T5 u50":{"All pooled":[0.2724,1275,-0.0953,-0.1202,-0.0693],"General":[0.375,80,-0.05,-0.1605,0.0625],"General / MMLU-Pro":[0.375,80,-0.05,-0.1605,0.0625],"Maths":[0.4522,445,-0.1674,-0.2073,-0.1255],"Maths / AIME24":[0.0,30,-0.0375,-0.0852,-0.0057],"Maths / AMC23":[0.1562,40,-0.1594,-0.2316,-0.0893],"Maths / GSM8K":[0.656,125,-0.224,-0.3077,-0.1405],"Maths / MATH-500":[0.452,250,-0.156,-0.2134,-0.0982],"Near transfer":[0.192,500,-0.072,-0.1161,-0.0275],"Near transfer / ACPBench":[0.24,125,-0.272,-0.3846,-0.1591],"Near transfer / Reasoning-Gym":[0.088,250,0.032,-0.0113,0.0744],"Near transfer / SpatialEval-text":[0.352,125,-0.08,-0.1838,0.0233],"Physics":[0.08,250,-0.028,-0.0688,0.0123],"Physics / IPhO":[0.0,31,0.0,0.0,0.0],"Physics / JEEBench-physics":[0.14,50,-0.04,-0.1636,0.0889],"Physics / OlympiadBench-physics":[0.0488,41,0.0488,0.0,0.1225],"Physics / PHYSICS-en":[0.0859,128,-0.0547,-0.1189,0.0079]}};
+  var MODELS = [["base", "Base"], ["T2 25", "SFT, 25 steps"], ["T2 final", "SFT, 207 steps"], ["SP s60", "SFT + self-play, 60 updates (submitted)"], ["SP u100", "SFT + self-play, 100 updates"], ["T2p_b", "Physics prompt: SFT, 25 steps"], ["T5 u50", "Physics prompt: SFT + self-play, 50 updates"]];
+  var NSO = {"SP s60": {"Near transfer / Reasoning-Gym": "ns"}};  /* generated from FLAG_OVERRIDES in tools/transfer_sunburst_build.py */
+  var CSVN = {"PHYSICS":"PHYSICS-en","JEEBench":"JEEBench-physics","OlympiadBench":"OlympiadBench-physics","Reasoning Gym":"Reasoning-Gym","SpatialEval":"SpatialEval-text","General knowledge":"General"};
+  var DATA = {
+    "rule": 0.09,
+    "views": [
+     {"id": "proposed", "label": "Final set", "of": "the final set", "categories": [
+      {"name": "Maths", "color": "#508ff9", "datasets": [
+        {"name": "MATH-500", "items": 250, "samples": 1, "subsetKey": "subject", "subsets": [
+          {"name": "Algebra", "items": 76, "planned": true},
+          {"name": "Intermediate Algebra", "short": "Interm. Alg.", "items": 41, "planned": true},
+          {"name": "Prealgebra", "items": 35, "planned": true},
+          {"name": "Precalculus", "items": 30, "planned": true},
+          {"name": "Number Theory", "short": "Number Th.", "items": 29, "planned": true},
+          {"name": "Geometry", "items": 23, "planned": true},
+          {"name": "Counting & Probability", "short": "Count. & Prob.", "items": 16, "planned": true}]},
+        {"name": "GSM8K", "items": 125, "samples": 1, "subsetKey": null, "note": "No subset field in the item file.", "subsets": []},
+        {"name": "AMC23", "items": 40, "samples": 8, "subsetKey": null, "note": "No subset field in the item file. 8 samples per item.", "subsets": []},
+        {"name": "AIME24", "items": 30, "samples": 8, "subsetKey": null, "note": "No subset field in the item file. 8 samples per item.", "subsets": []}]},
+      {"name": "Physics", "color": "#e16c10", "datasets": [
+        {"name": "PHYSICS", "items": 128, "samples": 1, "subsetKey": "domain", "note": "Answer types: 107 numeric, 21 multiple choice.", "subsets": [
+          {"name": "Optics", "items": 42},
+          {"name": "Thermodynamics", "short": "Thermodyn.", "items": 30},
+          {"name": "Modern Physics", "short": "Modern", "items": 23},
+          {"name": "Mechanics", "items": 18},
+          {"name": "Electromagnetism", "short": "Electromag.", "items": 15}]},
+        {"name": "JEEBench", "items": 50, "samples": 1, "subsetKey": "question type", "subsets": [
+          {"name": "Multiple-correct", "short": "Multi", "items": 21},
+          {"name": "Numeric or integer", "short": "Numeric", "items": 18},
+          {"name": "Single-correct", "short": "Single", "items": 11}]},
+        {"name": "OlympiadBench", "short": "Olympiad", "items": 41, "samples": 1, "subsetKey": "subfield", "note": "All 41 have numeric answers.", "subsets": [
+          {"name": "Mechanics", "items": 14},
+          {"name": "Thermodynamics", "short": "Thermodyn.", "items": 9},
+          {"name": "Modern Physics", "short": "Modern", "items": 9},
+          {"name": "Electromagnetism", "short": "Electromag.", "items": 7},
+          {"name": "Optics", "items": 2}]},
+        {"name": "IPhO", "items": 31, "samples": 1, "subsetKey": "answer type", "note": "No topic field in the item file; the only field is the answer type.", "subsets": [
+          {"name": "Numeric", "items": 31}]}]},
+      {"name": "General knowledge", "short": "General", "color": "#2a9b7c", "datasets": [
+        {"name": "MMLU-Pro", "items": 80, "samples": 1, "subsetKey": "category", "subsets": [
+          {"name": "Math", "items": 14},
+          {"name": "Physics", "items": 14},
+          {"name": "Chemistry", "items": 13},
+          {"name": "Engineering", "short": "Engin.", "items": 13},
+          {"name": "Computer science", "short": "CS", "items": 13},
+          {"name": "Biology", "items": 13}]}]},
+      {"name": "Near transfer", "short": "Near", "color": "#d779ba", "datasets": [
+        {"name": "Reasoning Gym", "short": "R. Gym", "items": 250, "samples": 1, "subsetKey": "task", "note": "Grid and simulation tasks.", "subsets": [
+          {"name": "game_of_life", "items": 32, "planned": true},
+          {"name": "game_of_life_halting", "short": "gol_halting", "items": 32, "planned": true},
+          {"name": "rotten_oranges", "items": 31, "planned": true},
+          {"name": "sokoban", "items": 31, "planned": true},
+          {"name": "rush_hour", "items": 31, "planned": true},
+          {"name": "arc_1d", "items": 31, "planned": true},
+          {"name": "rotate_matrix", "items": 31, "planned": true},
+          {"name": "manipulate_matrix", "short": "manip_matrix", "items": 31, "planned": true}]},
+        {"name": "SpatialEval", "items": 125, "samples": 1, "subsetKey": "task", "note": "Text mode.", "subsets": [
+          {"name": "Maze-Nav", "items": 42, "planned": true},
+          {"name": "Spatial-Grid", "items": 42, "planned": true},
+          {"name": "Spatial-Map", "items": 41, "planned": true}]},
+        {"name": "ACPBench", "items": 125, "samples": 1, "subsetKey": "task", "subsets": [
+          {"name": "Progression", "items": 63, "planned": true},
+          {"name": "Applicability", "items": 62, "planned": true}]}]}
+     ]}
+    ]
+  };
+
+  (function () {
+    var NS = "http://www.w3.org/2000/svg", TAU = Math.PI * 2, INK = "#16181d";
+    var BAND = {"in": "#62a5e6", "ex": "#eda33c"}, RULE = DATA.rule, RULE_S = "±" + String(RULE).replace(/^0/, "");
+    var root = document.getElementById("sb"), pie = document.getElementById("sb-pie"), chart = document.getElementById("sb-chart"), tip = document.getElementById("sb-tip");
+    var state = {view: DATA.views[0].id, metric: "chg", model: "SP s60", zoom: null};
+    function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; }
+    function h(n, c, t) { var e = document.createElement(n); if (c) e.className = c; if (t != null) e.textContent = t; return e; }
+    function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+    function pct(a, b) { return (b ? 100 * a / b : 0).toFixed(1).replace(/\.0$/, "") + "%"; }
+    function mix(hex, t) { var o = "#"; for (var i = 1; i < 7; i += 2) { var v = parseInt(hex.substr(i, 2), 16); o += ("0" + Math.round(v + (255 - v) * t).toString(16)).slice(-2); } return o; }
+    /* 95 percent interval, worst case (p = 0.5): 1.96 * sqrt(0.25 / n), n = items */
+    function ivn(n) { return 1.96 * Math.sqrt(0.25 / n); }
+    function ivs(n) { return "±" + ivn(n).toFixed(3).replace(/^0/, ""); }
+    function inRule(n) { return ivn(n) <= RULE + 1e-9; }
+
+    /* ---- tree: node = {name, short, depth 1..3, items, gens, color (by category), bcol (by band), band "in"|"ex", view, parent, kids} ---- */
+    var views = {}, nodes = [], errs = [];
+    DATA.views.forEach(function (V) {
+      var W = {id: V.id, label: V.label, of: V.of, caption: V.caption || "", cats: [], items: 0, gens: 0};
+      V.categories.forEach(function (c, ci) {
+        var C = {name: c.name, short: c.short, depth: 1, color: c.color, kids: [], parent: null, ci: ci, view: V.id, items: 0, gens: 0};
+        c.datasets.forEach(function (d, di) {
+          var band = inRule(d.items) ? "in" : "ex";
+          var D = {name: d.name, short: d.short, depth: 2, color: mix(c.color, 0.12 + 0.15 * di), bcol: mix(BAND[band], 0.16), band: band, kids: [], parent: C, ci: ci, view: V.id,
+                   items: d.items, gens: d.items * (d.samples || 1), samples: d.samples || 1, note: d.note, subsetKey: d.subsetKey};
+          var subs = d.subsets && d.subsets.length ? d.subsets : [{name: d.name, short: d.short, items: d.items, whole: true}], sum = 0;
+          subs.forEach(function (s, si) {
+            sum += s.items;
+            D.kids.push({name: s.name, short: s.short, depth: 3, color: mix(D.color, 0.3 + 0.08 * (si % 2)), bcol: mix(BAND[band], 0.4 + 0.1 * (si % 2)), band: band, kids: [], parent: D, ci: ci, view: V.id,
+                         items: s.items, gens: s.items * D.samples, samples: D.samples, whole: !!s.whole, planned: !!s.planned, subsetKey: d.subsetKey});
+          });
+          if (sum !== d.items) errs.push(V.label + ", " + d.name + ": subsets sum to " + sum + ", dataset says " + d.items);
+          C.items += D.items; C.gens += D.gens; C.kids.push(D);
+        });
+        C.band = inRule(C.items) ? "in" : "ex"; C.bcol = BAND[C.band];
+        W.items += C.items; W.gens += C.gens; W.cats.push(C);
+      });
+      W.cats.forEach(function (c) { nodes.push(c); c.kids.forEach(function (d) { nodes.push(d); d.kids.forEach(function (s) { nodes.push(s); }); }); });
+      views[V.id] = W;
+    });
+    nodes.forEach(function (n) { n.cur = {a0: 0, a1: 0}; n.to = {a0: 0, a1: 0}; });
+    if (errs.length) { var eb = h("p", "sb-err", "Data error: " + errs.join("; ")); root.insertBefore(eb, root.firstChild); if (window.console) console.error("sunburst data: " + errs.join("; ")); }
+
+    /* ---- change vs base ---- */
+    function chgOn() { return state.metric === "chg"; }
+    function cellOf(n) { var d = n.depth === 1 ? n : n.depth === 2 ? n : n.parent, c = d.depth === 1 ? d : d.parent;
+      var cn = CSVN[c.name] || c.name; return d.depth === 1 ? cn : cn + " / " + (CSVN[d.name] || d.name); }
+    function isNS(m, cell, r) { return !!(NSO[m] && NSO[m][cell]) || (r[3] <= 0 && r[4] >= 0); }
+    function recOf(n) { var m = CHG[state.model]; return m ? m[cellOf(n)] || null : null; }
+    function sgn(x) { return (x > 0 ? "+" : x < 0 ? "-" : "") + Math.abs(x).toFixed(3); }
+    function chgFill(n) {
+      var r = recOf(n), c = "#cfd3d9";
+      if (r && state.model !== "base" && r[2] != null && !isNS(state.model, cellOf(n), r)) { var k = Math.max(0.25, Math.min(1, Math.abs(r[2]) / 0.2)); c = mix(r[2] > 0 ? "#3f86e0" : "#e0463d", 0.72 * (1 - k)); }
+      if (n.depth === 3 && !n.whole) c = mix(c, 0.35);
+      return c;
+    }
+    function conf() { return state.metric === "conf"; }
+    function vw() { return views[state.view]; }
+    function val(n) { return n.items; }   /* confidence mode keeps the arcs proportional to items */
+    function shown(c) { return c.view === state.view && (state.zoom == null || c.ci === state.zoom); }
+    function viewTotal() { return val(vw()); }
+    function unit() { return "items"; }
+
+    /* angles: 0 = 12 o'clock, clockwise. Children split their parent's span exactly; hidden nodes collapse to a point. */
+    function layout() {
+      var total = 0; vw().cats.forEach(function (c) { if (shown(c)) total += val(c); });
+      DATA.views.forEach(function (V) {
+        var a = 0;
+        views[V.id].cats.forEach(function (c) {
+          var span = shown(c) && total ? TAU * val(c) / total : 0;
+          c.to = {a0: a, a1: a + span};
+          var b = a; c.kids.forEach(function (d) {
+            var ds = val(c) ? span * val(d) / val(c) : 0; d.to = {a0: b, a1: b + ds};
+            var e = b; d.kids.forEach(function (s) { var ss = val(d) ? ds * val(s) / val(d) : 0; s.to = {a0: e, a1: e + ss}; e += ss; });
+            b += ds;
+          });
+          a += span;
+        });
+      });
+    }
+
+    /* ---- drawing ---- */
+    var S = 0, svg = null, gArcs, gLabs, hub, meas, R = [];
+    function pt(r, a) { return (S / 2 + r * Math.sin(a)).toFixed(2) + " " + (S / 2 - r * Math.cos(a)).toFixed(2); }
+    function ring(r0, r1, a0, a1) {
+      var sp = a1 - a0;
+      if (sp >= TAU - 1e-6) return "M" + pt(r1, 0) + "A" + r1 + " " + r1 + " 0 1 1 " + pt(r1, Math.PI) + "A" + r1 + " " + r1 + " 0 1 1 " + pt(r1, 0) + "Z" +
+        "M" + pt(r0, 0) + "A" + r0 + " " + r0 + " 0 1 0 " + pt(r0, Math.PI) + "A" + r0 + " " + r0 + " 0 1 0 " + pt(r0, 0) + "Z";
+      var big = sp > Math.PI ? 1 : 0;
+      return "M" + pt(r1, a0) + "A" + r1 + " " + r1 + " 0 " + big + " 1 " + pt(r1, a1) + "L" + pt(r0, a1) + "A" + r0 + " " + r0 + " 0 " + big + " 0 " + pt(r0, a0) + "Z";
+    }
+    function build() {
+      var w = Math.floor(pie.clientWidth); S = Math.max(296, Math.min(540, w));
+      if (svg) svg.remove();
+      svg = el("svg", {width: S, height: S, viewBox: "0 0 " + S + " " + S, role: "group", "aria-label": "Sunburst chart of the transfer eval set: category, dataset, subset"});
+      var defs = el("defs", {}), p = el("pattern", {id: "sb-hx", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)"});
+      p.appendChild(el("line", {x1: 0, y1: 0, x2: 0, y2: 6, stroke: INK, "stroke-opacity": 0.34, "stroke-width": 1.3})); defs.appendChild(p); svg.appendChild(defs);
+      R = [S * 0.2, S * 0.268, S * 0.362, S * 0.49].map(function (x) { return Math.round(x * 10) / 10; });
+      gArcs = el("g", {}); gLabs = el("g", {}); svg.appendChild(gArcs);
+      nodes.forEach(function (n) {
+        var g = el("g", {"class": "arc" + (n.depth === 1 ? " cat" : ""), tabindex: 0, role: n.depth === 1 ? "button" : "img"});
+        n.pf = el("path", {"class": "f", fill: n.color, "fill-rule": "evenodd"}); g.appendChild(n.pf);
+        /* hatch and dashed outline: the non-colour cue for exceptions, only shown in confidence mode */
+        n.ph = el("path", {"class": "hx", fill: "url(#sb-hx)", "fill-rule": "evenodd"}); n.pd = el("path", {"class": "dash", "fill-rule": "evenodd"}); g.appendChild(n.ph); g.appendChild(n.pd);
+        n.g = g; gArcs.appendChild(g);
+        g.addEventListener("pointerenter", function (e) { focusNode(n, e); });
+        g.addEventListener("pointermove", function (e) { placeTip(e.clientX, e.clientY); });
+        g.addEventListener("pointerleave", function () { if (document.activeElement !== g) blurNode(); });
+        g.addEventListener("focus", function () { focusNode(n, null); });
+        g.addEventListener("blur", blurNode);
+        g.addEventListener("click", function (e) { if (n.depth === 1) { toggleZoom(n.ci); } else focusNode(n, e); });
+        g.addEventListener("keydown", function (e) { if (n.depth === 1 && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleZoom(n.ci); } });
+      });
+      svg.appendChild(gLabs);
+      hub = el("g", {"class": "hub", tabindex: 0, role: "button"});
+      hub.appendChild(el("circle", {cx: S / 2, cy: S / 2, r: R[0] - 5}));
+      hub.h1 = el("text", {"class": "h1", x: S / 2}); hub.h2 = el("text", {"class": "h2", x: S / 2}); hub.h3 = el("text", {"class": "h3", x: S / 2}); hub.h4 = el("text", {"class": "h3", x: S / 2}); hub.h5 = el("text", {"class": "h3", x: S / 2});
+      [hub.h1, hub.h2, hub.h3, hub.h4, hub.h5].forEach(function (t) { hub.appendChild(t); });
+      hub.addEventListener("click", function () { setZoom(null); });
+      hub.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setZoom(null); } });
+      svg.appendChild(hub);
+      meas = el("text", {x: -9999, y: -9999, "font-family": "var(--sans)", "aria-hidden": "true"}); svg.appendChild(meas);
+      chart.insertBefore(svg, tip);
+    }
+    function restyle() {
+      var c = conf();
+      nodes.forEach(function (n) { n.pf.setAttribute("fill", chgOn() ? chgFill(n) : c ? n.bcol : n.color); var hx = c && n.band === "ex" ? "" : "none"; n.ph.style.display = hx; n.pd.style.display = hx; });
+    }
+    function paint(final) {
+      nodes.forEach(function (n) {
+        var sp = n.cur.a1 - n.cur.a0, vis = sp > 1e-4;
+        n.g.style.display = vis ? "" : "none";
+        if (!vis) return;
+        var d = ring(R[n.depth - 1], R[n.depth], n.cur.a0, n.cur.a1);
+        n.pf.setAttribute("d", d); n.ph.setAttribute("d", d); n.pd.setAttribute("d", ring(R[n.depth - 1] + 1.6, R[n.depth] - 1.6, n.cur.a0, n.cur.a1));
+      });
+      while (gLabs.firstChild) gLabs.removeChild(gLabs.lastChild);
+      if (final) { labels(); aria(); }
+    }
+    var raf = 0;
+    function go(animate) {
+      layout(); restyle(); cancelAnimationFrame(raf);
+      var still = !animate || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (still) { nodes.forEach(function (n) { n.cur = {a0: n.to.a0, a1: n.to.a1}; }); paint(true); centre(); return; }
+      nodes.forEach(function (n) { n.from = {a0: n.cur.a0, a1: n.cur.a1}; });
+      var t0 = performance.now(), D = 320; centre();
+      (function step(t) {
+        var k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3);
+        nodes.forEach(function (n) { n.cur.a0 = n.from.a0 + (n.to.a0 - n.from.a0) * e; n.cur.a1 = n.from.a1 + (n.to.a1 - n.from.a1) * e; });
+        if (k < 1) { paint(false); raf = requestAnimationFrame(step); } else { nodes.forEach(function (n) { n.cur = {a0: n.to.a0, a1: n.to.a1}; }); paint(true); }
+      })(t0);
+    }
+
+    /* ---- labels: along the arc when the text fits, else radial when it fits, else none (the tooltip still has the name).
+       Confidence mode: category and dataset arcs carry their interval, with the name when there is room, else the interval alone (smaller type if needed). ---- */
+    var wcache = {};
+    function tw(s, fs, bold) { var k = s + "|" + fs + "|" + bold; if (wcache[k] != null) return wcache[k];
+      meas.setAttribute("font-size", fs); meas.setAttribute("font-weight", bold ? 600 : 400); meas.textContent = s; return (wcache[k] = meas.getComputedTextLength()); }
+    var lid = 0;
+    function labels() {
+      nodes.forEach(function (n) {
+        var a0 = n.cur.a0, a1 = n.cur.a1, sp = a1 - a0; if (sp < 1e-4) return;
+        var r0 = R[n.depth - 1], r1 = R[n.depth], rm = (r0 + r1) / 2, fs0 = n.depth === 1 ? 12.5 : n.depth === 2 ? 12 : 10.5, bold = n.depth === 1;
+        var full = sp >= TAU - 1e-6, arcLen = (full ? TAU * 0.6 : sp) * rm, mid = (a0 + a1) / 2, names = n.short ? [n.name, n.short] : [n.name], cand = [];
+        if (conf() && n.depth < 3) { var iv = ivs(n.items);
+          names.forEach(function (x) { cand.push([x + " " + iv, fs0]); });
+          [fs0, 11, 10, 9, 8].forEach(function (f) { if (f <= fs0) cand.push([iv, f]); });
+        } else names.forEach(function (x) { cand.push([x, fs0]); });
+        for (var i = 0; i < cand.length; i++) {
+          var txt = cand[i][0], fs = cand[i][1], w = tw(txt, fs, bold);
+          if (r1 - r0 >= fs + 5 && arcLen - 12 >= w) {
+            var id = "sb-lp" + (++lid), up = full || Math.cos(mid) >= -0.05, b0 = full ? -TAU * 0.3 : a0, b1 = full ? TAU * 0.3 : a1, big = b1 - b0 > Math.PI ? 1 : 0;
+            var d = up ? "M" + pt(rm, b0) + "A" + rm + " " + rm + " 0 " + big + " 1 " + pt(rm, b1) : "M" + pt(rm, b1) + "A" + rm + " " + rm + " 0 " + big + " 0 " + pt(rm, b0);
+            gLabs.appendChild(el("path", {id: id, d: d, fill: "none", stroke: "none"}));
+            var t = el("text", {"class": "lab", "font-size": fs, "font-weight": bold ? 600 : 400, "dominant-baseline": "central", "aria-hidden": "true"});
+            var tp = el("textPath", {href: "#" + id, startOffset: "50%", "text-anchor": "middle"}, txt); t.appendChild(tp); gLabs.appendChild(t); return;
+          }
+          if (!full && r1 - r0 - 8 >= w && sp * (r0 + 6) >= fs + 3) {
+            var deg = mid * 180 / Math.PI - 90, flip = Math.sin(mid) < 0, x = S / 2 + rm * Math.sin(mid), y = S / 2 - rm * Math.cos(mid);
+            gLabs.appendChild(el("text", {"class": "lab", "font-size": fs, "font-weight": bold ? 600 : 400, "text-anchor": "middle", "dominant-baseline": "central", "aria-hidden": "true",
+              transform: "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ") rotate(" + (flip ? deg + 180 : deg).toFixed(2) + ")"}, txt)); return;
+          }
+        }
+      });
+    }
+
+    /* ---- text for tooltip, aria and centre ---- */
+    function sampTxt(n) {
+      if (n.depth > 1) return String(n.samples);
+      var by = {}, keys = []; n.kids.forEach(function (d) { if (!by[d.samples]) { by[d.samples] = []; keys.push(d.samples); } by[d.samples].push(d.name); });
+      if (keys.length === 1) return String(keys[0]);
+      keys.sort(function (a, b) { return by[b].length - by[a].length || a - b; });
+      return keys[0] + keys.slice(1).map(function (k) { return "; " + k + " for " + by[k].join(", "); }).join("");
+    }
+    function bandTxt(n) {
+      if (n.depth === 1) { var c = 0; n.kids.forEach(function (d) { if (d.band === "in") c++; });
+        return (n.band === "in" ? "Tier within the rule (" + RULE_S + " or better)" : "Tier wider than " + RULE_S) + "; datasets: " + c + " core, " + (n.kids.length - c) + " exception"; }
+      if (n.depth === 3 && !n.whole) return n.band === "in" ? "Its dataset is core (within the rule)" : "Its dataset is an exception (wider than " + RULE_S + ")";
+      return n.band === "in" ? "Core: within the rule (" + RULE_S + " or better)" : "Exception: wider than " + RULE_S;
+    }
+    function info(n) {
+      var total = viewTotal(), v = val(n), o = {name: n.name, path: [], lines: []}, sub = n.depth === 3 && !n.whole;
+      for (var p = n.parent; p; p = p.parent) o.path.unshift(p.name);
+      if (chgOn()) {
+        var r = recOf(n), ml = MODELS.filter(function (m) { return m[0] === state.model; })[0][1];
+        o.lines.push("Model: " + ml + (state.model === "base" ? "" : ", vs base"));
+        o.lines.push("Items: " + fmt(n.items) + (n.planned ? " (planned split)" : ""));
+        if (sub) { o.count = "no per-item stats at this level"; if (r) o.lines.push("Colour from its dataset (" + n.parent.name + "): " + sgn(r[2]) + ", not this subset."); }
+        else if (!r) o.count = "no data";
+        else if (state.model === "base") o.count = "score " + r[0].toFixed(3) + " (reference)";
+        else { var ovr = NSO[state.model] && NSO[state.model][cellOf(n)], ns = isNS(state.model, cellOf(n), r); o.count = "score " + r[0].toFixed(3) + ", change " + sgn(r[2]);
+          o.lines.push("Change vs base: " + sgn(r[2]) + ", interval " + sgn(r[3]) + " to " + sgn(r[4]) + (ovr ? " (not significant over 5 seeds; raw single-seed diff shown)" : ns ? " (includes zero, no clear change)" : r[2] > 0 ? " (up)" : " (down)")); }
+        if (r && sub) o.lines.push("Parent score " + r[0].toFixed(3));
+        return o;
+      }
+      o.count = conf() ? ivs(n.items) + " interval" : fmt(v) + " " + unit();
+      o.lines.push("Items: " + fmt(n.items) + (n.planned ? " (planned split)" : ""));
+      o.lines.push("Samples per item: " + sampTxt(n));
+      o.lines.push("Interval: " + ivs(n.items) + (sub ? " for this subset alone, detail only" : " (95%, worst case)"));
+      o.lines.push(bandTxt(n));
+      var sh = pct(v, total) + " of " + vw().of + " (" + fmt(total) + " items)";
+      if (n.parent && !n.whole) sh += ", " + pct(v, val(n.parent)) + " of " + n.parent.name;
+      if (n.whole) sh += ", the whole dataset (no subsets)";
+      o.lines.push(sh);
+      if (n.depth === 2 && n.subsetKey) o.lines.push("Outer ring: by " + n.subsetKey + ".");
+      if (sub && n.subsetKey) o.lines.push("Subset by " + n.subsetKey + ".");
+      var note = n.depth === 2 ? n.note : (n.whole ? n.parent.note : null); if (note) o.lines.push(note);
+      return o;
+    }
+    function aria() {
+      nodes.forEach(function (n) { if (n.view !== state.view) return; var i = info(n);
+        n.g.setAttribute("aria-label", (i.path.length ? i.path.join(", ") + ", " : "") + i.name + ": " + i.count + ". " + i.lines.join(". ") + (n.depth === 1 ? (state.zoom === n.ci ? ". Press to zoom out." : ". Press to zoom in.") : "")); });
+    }
+    function centre() {
+      var V = vw(), z = state.zoom != null ? V.cats[state.zoom] : null, total = viewTotal(), cy = S / 2, small = S < 420, who = z || V, L;
+      var f1 = small ? 10.5 : 12.5, f2 = small ? 21 : 30, f3 = small ? 10 : 12;
+      if (chgOn()) { var rc = CHG[state.model][z ? (CSVN[z.name] || z.name) : "All pooled"], isb = state.model === "base";
+        L = [z ? z.name : (isb ? "base" : MODELS.filter(function (m) { return m[0] === state.model; })[0][1]), rc[0].toFixed(3), isb ? "score (reference)" : "change " + sgn(rc[2]), isb ? fmt(rc[1]) + " items" : sgn(rc[3]) + " to " + sgn(rc[4]), isb ? "" : fmt(rc[1]) + " items"]; }
+      else if (conf()) L = [z ? z.name : V.label, ivs(who.items), fmt(who.items) + " items" + (z ? "" : ", whole view"), "rule: " + RULE_S + " or better", "per dataset"];
+      else L = [z ? z.name : V.label, fmt(z ? val(z) : total), "items", z ? pct(val(z), total) + " of " + fmt(total) : "", ""];
+      var up = L[4] ? f3 * 0.6 : 0, rr = R[0] - 5;
+      function put(t, s, fs, y, bold) {
+        var half = Math.sqrt(Math.max(0, rr * rr - Math.pow(Math.abs(y - cy) + fs * 0.5, 2))), room = 2 * half - 8;
+        while (fs > 7 && s && tw(s, fs, bold) * (bold ? 1.04 : 1) > room) fs -= 0.5;
+        t.textContent = s; t.setAttribute("font-size", fs); t.setAttribute("y", y);
+      }
+      put(hub.h1, L[0], f1, cy - f2 * 0.75 - up, false);
+      put(hub.h2, L[1], f2, cy + f2 * 0.3 - up, true);
+      put(hub.h3, L[2], f3, cy + f2 * 0.3 + f3 * 1.5 - up, false);
+      put(hub.h4, L[3], f3, cy + f2 * 0.3 + f3 * 2.75 - up, false);
+      put(hub.h5, L[4], f3, cy + f2 * 0.3 + f3 * 4 - up, false);
+      hub.setAttribute("aria-label", chgOn() ? L.join(", ") : conf() ? L[0] + ": interval " + L[1] + ", " + L[2] + ". Rule: " + RULE_S + " or better per dataset." + (z ? " Press to zoom out." : "")
+        : L[0] + ": " + L[1] + " " + unit() + (z ? ", " + L[3] + ". Press to zoom out." : "."));
+      hub.style.cursor = z ? "pointer" : "default";
+    }
+
+    /* ---- hover, focus, tooltip ---- */
+    function focusNode(n, e) {
+      svg.classList.add("dim"); nodes.forEach(function (m) { m.g.classList.remove("on"); });
+      for (var p = n; p; p = p.parent) p.g.classList.add("on");
+      var i = info(n); tip.textContent = "";
+      if (i.path.length) tip.appendChild(h("span", null, i.path.join(" > ")));
+      tip.appendChild(h("b", null, i.name)); tip.appendChild(h("span", "v", i.count));
+      i.lines.forEach(function (l) { tip.appendChild(h("span", null, l)); });
+      tip.style.display = "block";
+      if (e && e.clientX != null && (e.clientX || e.clientY)) placeTip(e.clientX, e.clientY);
+      else { var mid = (n.cur.a0 + n.cur.a1) / 2, rm = (R[n.depth - 1] + R[n.depth]) / 2, b = svg.getBoundingClientRect(); placeTip(b.left + S / 2 + rm * Math.sin(mid), b.top + S / 2 - rm * Math.cos(mid)); }
+    }
+    function blurNode() { svg.classList.remove("dim"); nodes.forEach(function (m) { m.g.classList.remove("on"); }); tip.style.display = "none"; }
+    function placeTip(cx, cy) {
+      var b = chart.getBoundingClientRect(), w = tip.offsetWidth, hh = tip.offsetHeight, x = cx - b.left + 14, y = cy - b.top + 14;
+      if (x + w > b.width) x = cx - b.left - w - 12; if (x < 0) x = 0;
+      if (y + hh > b.height) y = cy - b.top - hh - 12; if (y < 0) y = 0;
+      tip.style.left = x + "px"; tip.style.top = y + "px";
+    }
+
+    /* ---- state changes ---- */
+    function setZoom(z) { if (state.zoom === z) return; state.zoom = z; blurNode(); go(true); }
+    function toggleZoom(ci) { setZoom(state.zoom === ci ? null : ci); }
+    function press() {
+      document.getElementById("sb-selw").hidden = !chgOn();
+      document.getElementById("sb-note").textContent = chgOn() ? "Seed 20261217 for all models including the base (same sampling seed). Pooled score is the item-weighted headline (base 0.368). Blue = up, red = down (paired change vs base), grey = interval includes zero." : conf() ? "Interval = how far the measured score can be from the true score, 95 percent of the time, worst case. More items = tighter." : "";
+      legend();
+    }
+    var sel = document.getElementById("sb-sel");
+    MODELS.forEach(function (m) { var o = h("option", null, m[1]); o.value = m[0]; if (m[0] === state.model) o.selected = true; sel.appendChild(o); });
+    sel.addEventListener("change", function () { state.model = sel.value; blurNode(); go(false); sideTable(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && state.zoom != null) setZoom(null); });
+
+
+    /* ---- side table: follows the model dropdown; rows = tier then its benches; values from CHG (no recomputation) ---- */
+    function sideTable() {
+      var host = document.getElementById("sb-side"); host.textContent = "";
+      var isb = state.model === "base", ml = MODELS.filter(function (m) { return m[0] === state.model; })[0][1];
+      var t = h("table"), cp = h("caption", null, ml + (isb ? "" : " vs base")), th = h("thead"), tr = h("tr"), tb = h("tbody");
+      t.appendChild(cp);
+      [["Tier / benchmark", ""], ["Items", "n"], ["Base", "n"], [isb ? "" : "Model", "n"], [isb ? "" : "Change (95% interval)", "n"]].forEach(function (c) { var x = h("th", c[1], c[0]); x.scope = "col"; tr.appendChild(x); });
+      th.appendChild(tr); t.appendChild(th);
+      function row(label, key, cls, tint) {
+        var r = CHG[state.model][key], b = CHG.base[key]; if (!r) return;
+        var rw = h("tr", cls), ns = isNS(state.model, key, r), c = "#cfd3d9";
+        if (!isb && r[2] != null && !ns) { var k = Math.max(0.25, Math.min(1, Math.abs(r[2]) / 0.2)); c = mix(r[2] > 0 ? "#3f86e0" : "#e0463d", 0.72 * (1 - k)); }
+        rw.style.background = c;
+        rw.appendChild(h("td", "", label)); rw.appendChild(h("td", "n", fmt(r[1]))); rw.appendChild(h("td", "n", b[0].toFixed(3)));
+        rw.appendChild(h("td", "n", isb ? "" : r[0].toFixed(3)));
+        rw.appendChild(h("td", "n", isb || r[2] == null ? "-" : sgn(r[2]) + " (" + sgn(r[3]) + " to " + sgn(r[4]) + ")"));
+        tb.appendChild(rw);
+      }
+      row("All pooled", "All pooled", "tier");
+      vw().cats.forEach(function (c) { var cn = CSVN[c.name] || c.name; row(c.short || c.name, cn, "tier");
+        c.kids.forEach(function (d) { row(d.name, cn + " / " + (CSVN[d.name] || d.name), "bench"); }); });
+      t.appendChild(tb); host.appendChild(t);
+      host.appendChild(h("p", "sb-note", "Rows: grey = interval includes zero; blue = up, red = down, as in the pie."));
+    }
+
+    function legend() {
+      var L = document.getElementById("sb-leg"); L.textContent = "";
+      function sw(color, hatched, text) {
+        var s = h("span"), g = el("svg", {width: 14, height: 14, viewBox: "0 0 14 14", "aria-hidden": "true"});
+        g.appendChild(el("rect", {x: 1, y: 1, width: 12, height: 12, rx: 2, fill: color}));
+        if (hatched) { g.appendChild(el("rect", {x: 1, y: 1, width: 12, height: 12, rx: 2, fill: "url(#sb-hx)"})); g.appendChild(el("rect", {x: 1.5, y: 1.5, width: 11, height: 11, rx: 2, fill: "none", stroke: INK, "stroke-width": 1, "stroke-dasharray": "3 2"})); }
+        s.appendChild(g); s.appendChild(document.createTextNode(text)); L.appendChild(s);
+      }
+      if (chgOn()) { sw("#3f86e0", false, "Up vs base"); sw("#e0463d", false, "Down vs base"); sw("#cfd3d9", false, "Interval includes zero (or base reference)"); sw(mix("#cfd3d9", 0.35), false, "Subset: no per-item stats, dataset colour"); }
+      else if (conf()) { sw(BAND["in"], false, "Within the rule (" + RULE_S + " or better)"); sw(BAND["ex"], true, "Exception (wider than " + RULE_S + "), hatched"); }
+      else vw().cats.forEach(function (c) { sw(c.color, false, c.name); });
+    }
+
+    build(); press(); go(false); sideTable();
+    var lastW = pie.clientWidth;
+    function resized() { var w = pie.clientWidth; if (w === lastW) return; lastW = w; var old = S; var want = Math.max(296, Math.min(540, Math.floor(w))); if (want === old) return; wcache = {}; build(); go(false); }
+    if (window.ResizeObserver) new ResizeObserver(resized).observe(pie); else addEventListener("resize", resized);
+  })();
+</script>
