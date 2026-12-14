@@ -7,7 +7,7 @@
 # are. Section 7 also says which submission is judged.
 #
 # You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 10, 11:59 PM CET. Pull requests are not submissions, and nothing replies when you push. The judges
+# Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC). Pull requests are not submissions, and nothing replies when you push. The judges
 # rerun and measure your submission after the cutoff.
 #
 # Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
@@ -23,23 +23,23 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-mistral"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["modal", "white-circle"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Agent Armageddon: a 3B base model learns a simultaneous artillery game from teacher SFT and self-play GRPO (Halo on Modal)"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Ministral 3 3B Base is post-trained on Agent Armageddon (internal name: crater), a two-player simultaneous-move artillery game, with Halo: (1) SFT on 2180 winner replies of Mistral Small 4 playing itself (dataset CKL/agent-armageddon-teacher-v1, N1-filtered; only step 25 of the 207-step run is kept as the parent), (2) environmental GRPO self-play (Halo env crater_p1_selfplay, one episode per seat, win/loss reward, opponent = the current policy). Submitted checkpoint = update 60 (optimizer step 120) of a 100-update run, taken before a late collapse into passive play. Against the scripted bot:naive:12 on fresh maps the score rises from 0.000 (base) to 0.193 (mean of 3 seeds x 96 games); transfer to reasoning benchmarks does not improve (0.321 vs 0.368 for the base). The eval_command scores a model on fresh maps drawn from the generator for the given seed. All training stages ran on Modal through Halo 1.3.0; code in crater-live/, recipes in competition/recipes/."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -54,11 +54,11 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "python3 crater-live/tools/eval_fresh.py --model CKL/Ministral-3B-Armageddon-0.1@ckpt/step-0120 --seed 1"       # ONE command that reproduces your result
+  config: "competition/recipes/T4_selfplay.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "RTX 3090 (24 GB), vLLM 0.32.0; not one of the ranked types"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 15     # how long the command takes on that hardware (measured 12.8 to 17.5 per seed for the submitted model, about 6 for the base)
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,18 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "game score vs bot:naive:12, mean over 3 fresh-map seeds x 96 games (win 1, draw 0.5, loss 0)"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "score (0..1)"
+  baseline: 0.0    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.1927       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 20261212
+  conditions: "Seeds 1, 2, 3 of the eval_command each draw a different set of 96 fresh maps (8 map types x 12 start-valid maps from the generator, seed range 60,000,000+, disjoint from train 50M, self-play 70M and fixed eval 90M; 288 distinct maps), one game per map, seats by parity, different sampling seed per eval seed; temperature 0.6, top-p 0.95, max 4096 reply tokens; ruleset p1 (original P1 prompt, grenade allowed, round cap 25, an invalid reply ends the match); one RTX 3090, vLLM 0.32.0, bf16. value = mean of the 3 seed scores 0.2135, 0.2135, 0.1510 (pooled 288 games: Wilson 95% [0.151, 0.242], map bootstrap 95% [0.153, 0.234]). baseline = mistralai/Ministral-3-3B-Base-2512 on the same prompt, ruleset and seeds: 0.000 on all three seeds (96, 95 and 95 of 96 games end on its own invalid move). repeats = the 3 evaluation seeds (one training run, no training repeats). result.seed is the training seed (SFT trainer 20261212; the other seeds are in finetune.command). Headline model = T4 u60: self-play GRPO from SFT step 25, update 60 (optimizer step 120). Reference on a different map set: 240 fixed maps, sampling seed 0, same ruleset: 0.1667 [0.127, 0.210] vs base 0.0042 (crater-live/results/final_table.md). The later lock3 line (prompt lock v3, bazooka only, cap 15) is not the submitted model."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points: [{"label": "fresh maps, eval seed 1 (96 games), ruleset p1", "baseline": 0.0, "value": 0.2135}, {"label": "fresh maps, eval seed 2 (96 games), ruleset p1", "baseline": 0.0, "value": 0.2135}, {"label": "fresh maps, eval seed 3 (96 games), ruleset p1", "baseline": 0.0, "value": 0.1510}, {"label": "240 fixed maps, sampling seed 0, ruleset p1 (different map set from the eval_command)", "baseline": 0.0042, "value": 0.1667}, {"label": "SLOWDOWN: transfer accuracy on 1275 private benchmark items, seed 20261217 (lower than the base)", "baseline": 0.368, "value": 0.321}, {"label": "SLOWDOWN: physics-maths QA, 40 items, strict all-values-correct (lower than the base)", "baseline": 0.65, "value": 0.325}, {"label": "game QA, 200 held-out questions, mean of 5 runs, accuracy", "baseline": 0.015, "value": 0.033}]
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,16 +102,16 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "CKL/Ministral-3B-Armageddon-0.1 (public model repo, folder ckpt/step-0120; the SFT parent is CKL/agent-armageddon-t2-sft-ckpts, folder ckpt/step-0025)"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  recipe: "competition/recipes/T4_selfplay.yaml"            # path of the Halo config you trained with
+  command: "modal run crater-live/tools/modal_app.py::run_stage --stage T2_sft --run-id lineage1 (keep checkpoint-25) ; modal run crater-live/tools/modal_app.py::run_stage --stage T4_selfplay --run-id lineage1 (stage dir alias T4_selfplay_f1; parent T2 checkpoint-25; submitted = checkpoint-120 = update 60). Exact chain: competition/submission_recipe.md. Seeds: SFT 20261212/20261213, self-play run_seed 20261215, trainer 20261212/20261213, vLLM 20261214"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "CKL/agent-armageddon-teacher-v1 (Hugging Face dataset repo, SFT set sft_n1_273.jsonl, 2180 rows; made public before the cutoff)"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "crater-live/crater15/ (dataset_maps.py, export_n1.py) with crater-live/crater_p1/"      # path of the code that generated it
+  generated_with: ["Mistral AI API: mistral-small-2603"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "python3 crater-live/tools/eval_fresh.py --model <base | repo@folder> --seed <seed>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "generated by the command itself: fresh maps from the Crater generator, seed range 60,000,000+ (crater-live/tools/eval_fresh.py); no stored eval items, no private data"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  post: "https://x.com/ChristianKasimL/status/2132367530970997046"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
@@ -120,8 +120,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: "Modal: all GPU training stages (SFT on 1 GPU, self-play GRPO on 2 GPUs with a vLLM rollout server, evals) through Halo 1.3.0 in a Modal image, volume-backed checkpoints, about 195 USD of GPU credit metered; details in the writeup section Platforms used. White Circle: offline judging of the reasoning traces of the base and the submitted model with 12 plain-language policies through Halo's White Circle integration (US region, about 1,100 judge calls on saved replies); results in the writeup (Results table row, chart Judged by White Circle policies). The judging ran after training on evaluation replies; it was not used as a training reward"          # which partner platforms you used, and for what
+  url: "https://huggingface.co/spaces/CKL/agent-armageddon-play"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -138,7 +138,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false
+final_review: true
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
@@ -148,18 +148,18 @@ final_review: false
 #   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
-trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+trajectories: ["trajectories.tar.gz"]
+builds_on: ["mistralai/Ministral-3-3B-Base-2512 @ 6f9c4b12a95b139af68670a6713616b757923735 (Mistral AI, Apache 2.0)", "Halo (White Circle) competition branch, Halo 1.3.0 images", "Mistral Small 4, mistral-small-2603 (teacher of the SFT data, via the Mistral AI API)", "SPIRAL (arXiv 2506.24119): self-play recipe and RL hyperparameters; GameSmith (arXiv 2610.13995): SFT hyperparameters", "public benchmarks used as evaluation items only, never trained on (MATH-500, GSM8K, AIME24, AMC23, MMLU-Pro, ACPBench, Reasoning-Gym, SpatialEval, IPhO, JEEBench, OlympiadBench, PHYSICS): list and versions in README.md Appendix C"]       # anyone else's published work you reused. You only get credit for what you add on top.
+writeup: "https://huggingface.co/spaces/CKL/agent-armageddon-report"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["competition/recipes/", "competition/eval_results/"]       # paths with logs, traces or profiles
+agents: [{name: "Claude Code", model: "Claude (Opus and Sonnet families)"}]          # coding agents used: - {name: "Claude Code", model: "..."}
+notes: "Also entered as ft-hf; same code and weights (one project, two tracks). Fresh-map evaluation range 60M is disjoint from train 50M, self-play 70M and fixed eval 90M. Eval numbers were measured on one RTX 3090 with vLLM 0.32.0; the Modal H100 numbers of earlier fixed-map evaluations are about 0.03 lower. Stored per-seed results of the fresh-map runs: competition/eval_results/fresh_seeds/. Cost: Modal about 195 of 230 USD in total for the whole project; the submitted model alone about 45 to 50 USD for a minimal rerun (25 SFT steps plus 60 self-play updates), see README.md Appendix B and D."           # free form: anything else the judges should know
+limitations: "Small effect sizes: the submitted model T4 u60 scores 0.193 on fresh maps (mean of 3 seeds x 96 games, per seed 0.214, 0.214, 0.151; Wilson 95% [0.151, 0.242]) against 0.000 for the base, and 0.167 [0.127, 0.210] on 240 fixed maps (base 0.004). It is not better than the 207-step SFT model: T2 final scores 0.215 on the fixed maps (a difference inside the noise of 240 games); on fresh seed 1 it scores 0.125 vs 0.214 for T4 u60 (single seed, not repeated). 4 to 8 percent of games (8, 5 and 4 of 96 on the fresh seeds, 18 of 240 on the fixed maps) still end on the model's own invalid move (strict evaluation: an invalid reply ends the match); hit rate 0.074 (about 1 shot in 14 damages the enemy). Eval scores come from one RTX 3090; Modal H100 scores of the same weights differ by a few hundredths. The self-play run collapsed into passive play after about update 62 (hit rate 0.15 to 0.02, round-cap endings 0.3 to 55 percent), so update 60 is a snapshot taken just before the collapse, chosen after seeing the curves. No positive transfer: the private 1275-item transfer set scores 0.321 for the submitted model, above T2 final (0.233) but BELOW the untrained base (0.368); maths drops most (0.620 to 0.478). Physics-maths QA (40 items, strict): 13/40 vs 26/40 for the base. Game QA (200 held-out questions, 5 runs): 3.3 percent vs 1.5 percent for the base and 7.5 percent for the teacher. The reward is win/loss only. One training run per arm; no training-seed spread. Nothing here is a general capability gain."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "mistralai/Ministral-3-3B-Base-2512"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}

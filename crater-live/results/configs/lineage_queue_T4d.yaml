@@ -1,0 +1,31 @@
+# T4d (STAGED ONLY): crater_p1_min self-play from T4 f1 UPDATE 60 (checkpoint-120), own workdir W_T4D. Cap 16 USD for 20 updates; the watcher stops after update 20 (checkpoint-40).
+run_id: lineage1
+lineage: crater1-modal-T4d
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+notify_cmd: "echo NOTIFY {message}"
+stages:
+  - name: T4d_selfplay_min
+    kind: train
+    gpus: 2
+    est_hours: 1.7              # cap 16 USD = 1.68 h x 9.5; binding stop = in-container ledger (STAGE_CAP_H 1.7) + AUTHORISED usd_cap 16
+    max_attempts: 2
+    manual: true               # (T4c) starts ONLY on explicit release (the author): python3 tools/release_stage.py --workdir W_T4D --stage T4d_selfplay_min --max-hours 1.7, after the running T4 and its evals are SAFE (never in parallel)
+    release_note: "T4 + its evals safe; headroom vs limit checked; START CHECK watcher (tools/t4d_watch.py, label t4d-watch) running"
+    cmd: "modal run --detach {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+  - name: T4d_selfplay_min_upload
+    kind: upload
+    gpus: 0
+    est_hours: 0.3
+    max_attempts: 1
+    needs: [T4d_selfplay_min]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::upload_weights --stage T4d_selfplay_min --prune no --owner "${{CRATER_HF_OWNER:-}}" ) || {{ echo "WARNING: T4d_selfplay_min_upload failed: weights of T4d only on the Volume (HF upload not verified)" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true
+  - name: T4d_selfplay_min_copyoff
+    kind: copyoff
+    gpus: 0
+    est_hours: 0.05
+    max_attempts: 1
+    needs: [T4d_selfplay_min]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T4d_selfplay_min ) || {{ echo "WARNING: T4d_selfplay_min_copyoff failed: results of T4d only on the Volume" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true

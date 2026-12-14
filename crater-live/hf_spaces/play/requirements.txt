@@ -1,0 +1,8 @@
+torch==2.9.1
+transformers==5.24.1
+accelerate==1.16.0
+huggingface_hub
+matplotlib==3.11.2
+numpy
+pillow
+# gradio comes from sdk_version in README.md; `spaces` is preinstalled on ZeroGPU

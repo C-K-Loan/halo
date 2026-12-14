@@ -1,0 +1,9 @@
+{
+ "schema": "struck_maps v1)",
+ "rule": "A struck map is excluded from BOTH the teacher SFT exports (crater15/export_n1.py) and the question set (crater_q_build). Read by crater15/seed_guard_unified.py.",
+ "struck": [
+  {"map_seed": 50700084, "id": "T7-g47", "kind_id": "T7", "reason": "scene-level near-duplicate of eval map T7-e04 (round-2 scene: worms at 76/45 vs eval start 75/43, cratered-terrain MAE 1.49 <= 2.0); round-1 MAE 0.33 vs e04, nearest eval T7-e13 MAE 0.22. Conservative strike, no exemption."},
+  {"map_seed": 50700088, "id": "T7-g50", "kind_id": "T7", "reason": "scene-level near-duplicate of eval map T7-e29 (round-2 scene: worms at 73/92 = eval start 73/92, cratered-terrain MAE 1.39 <= 2.0); round-1 MAE 0.29 vs e29, nearest eval T7-e09 MAE 0.16. Conservative strike, no exemption."},
+  {"map_seed": 50700159, "id": "T7-g77", "kind_id": "T7", "reason": "scene-level near-duplicate of eval map T7-e04 (round-3 scene, cratered-terrain MAE 1.18 <= 2.0, flagged by the unified guard scan). Conservative strike like T7-g47 and T7-g50, no exemption (the author decision,."}
+ ]
+}

@@ -1,0 +1,12 @@
+PHYSICS (exact engine rules; use them to compute the answer)
+- Position is (x, y) with column c covering x in [c, c+1) and the ground top at y = height[c]. A worm at column c stands at the point (c+0.5, height[c]+1.0).
+- A shot starts at (shooter x+0.5, height[shooter column]+1.5) with speed v = 0.4 * power; vx = v*cos(angle), vy = v*sin(angle) (angle 0 = right, 90 = up, 180 = left).
+- The shot moves in steps of dt = 0.05 s. Each step: vx += ax*0.05; vy -= 10*0.05 (gravity 10); then x += vx*0.05, y += vy*0.05. Time counts from 0 in steps of 0.05.
+- Bazooka: ax = 0.3 * wind per second (wind -10..10, positive = right). Grenade: ax = 0, wind is ignored.
+- The shot leaves the map (no explosion) as soon as x < 0 or x >= 120. It runs at most 800 steps (40 s).
+- Bazooka explodes at the first step where y <= ground height of the column int(x), or earlier if it comes within distance 1.0 of any worm's point (the shooter itself only after 0.4 s).
+- Grenade: explodes at the first step with t >= fuse (fuse 1-5 s), at the point where it is (y at least 0). It does not hit worms. Each step where y <= height of column int(x): if the ground column has height 0 it sinks (counts as out); if the shot entered a different column from the side (moved into a column whose top is above it) it reverses and keeps half of vx (vx = -vx*0.5) and stays in place; else it bounces on top: vy = |vy|*0.4, vx = vx*0.6, y = height. If then vy < 1.0 and |vx| < 0.5 it rests and explodes.
+- Blast (bazooka, grenade): radius 6, max damage 40, crater 4, knock 3. For each worm with distance d < 6 from the blast point to the worm's point: f = 1 - d/6, damage = max(1, round(40*f)), shove = round(3*f) columns away from the blast column (right if the worm's x+0.5 is larger). Own worm is hurt too. A shove stops at a step higher than 3 and drops the worm over ledges.
+- Mine: damage 30 at radius 5, knock 4 (same formula, f = 1 - d/5); goes off when a blast reaches it or any worm is within 1 column.
+- Walk: up to 12 columns, one column at a time; it stops before a step up higher than 3; each column stepped on is landed on. Jump: leaps up to 8 columns and stops at the first column taller than the start height + 9; lands only on its last column.
+- Fall: a drop of more than 6 height units costs 3 HP per unit beyond 6. A worm on a column of height 0 (water) drowns (loses all HP). A crate gives +25 HP (HP is not capped).

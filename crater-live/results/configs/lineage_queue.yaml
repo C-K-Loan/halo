@@ -1,0 +1,91 @@
+# (the author, 2026-12-12): QUESTION BRANCH DROPPED. No T6, T6_gate, T8, no T6/T8 eval stages, no release waits. LINEAGE = T2 SFT -> T2_gate -> T4 self-play (100 updates) + upload + copy-off; evaluation for T2 and T4 only. T6/T8 configs stay on disk, unused.
+# the *_eval_s1 / *_eval_s2 / *_game_score_teacher stages of THIS file RUN ON the GPU host / a rented SSH box (fallback path: weights pulled from Hugging Face with tools/hf_pull.sh, then rented_eval.sh). On Modal the evaluation is a SEPARATE queue: results/configs/lineage_queue_eval_modal.yaml (training chain: lineage_queue_modal.yaml has no eval stage).
+# Queue for the CURRENT lineage T2 SFT -> gate(40 games) -> T4 self-play (100 updates) -> evals for T2 and T4 only. (T6/T8 branch dropped.)
+# Written 2026-12-12. NOTHING RUN. Every command marked TODO is an UNFILLED TEMPLATE: the runner refuses to start such a stage.
+# They must be filled from author-approved training configs (not known yet). The runner also needs an AUTHORISED file (see AUTHORISED.example.json).
+# Placeholders: {stage} {stage_dir} {workdir} {attempt} {gpu_ids} {home} {dir[STAGE]} ; literal braces {{ }}.
+# the four TRAINING commands are FILLED (tools/train_stage.sh = resolved config + prestep provenance + the Halo launch; seeds and logging keys are in the
+# four configs, table in crater1-step0-prep.md ""). Seeds are fixed in the configs/script: seed 20261212, data_seed 20261213, vLLM --seed 20261214, run_seed 20261215.
+# Run `python3 tools/preflight.py` before any go: it lists what is still open (placeholders only the author or the provider can fill).
+# RL stages need TWO GPUs each (trainer + vLLM server on another GPU, Halo docs): gpus 2, run the queue with --gpus 2; cost estimates double accordingly.
+# Estimates (est_hours) are the ESTIMATES at 4 USD/GPU-h (T2 1.1-2.4 h, T4 5.2-11.0 h, gate 0.15 h): NOT measured.
+lineage: crater1-current
+rate_usd_per_hour: 4.75       # per GPU-hour: Modal H100 4.29 + CPU/memory share 0.46 override with --rate-usd-per-hour
+noise_band: {kind: transfer_twice_games_once, models: [T2, T4], transfer_seeds: [20261217, 20261218], base_transfer_seeds: [20261206, 20261216], default_transfer_seed: 20261206, games: once_per_opponent_original_seeds, game_opponents: [bot, previous_stage, teacher_manual], report: pair_report_mean_of_two_seeds}   # seeds live in results/configs/seeds.yaml (preflight checks)
+min_free_gb: 100              # disk check before each stage (T2 SFT keeps 9 weights-only checkpoints, about 69 GB)
+notify_cmd: "echo NOTIFY {message}"        # TODO: replace by the real call form, e.g. a notify command {message} (UNVERIFIED call form)
+stages:
+
+  - name: T2_sft
+    kind: train
+    gpus: 1
+    est_hours: 1.8
+    max_attempts: 2
+    resume_note: "SFT saves weights only: a crash restarts from step 0 (one retry)"
+    # export first (after the refill ends): python3 -m crater15.export_n1 then python3 -m crater15.cap_n1  (sft_n1.jsonl = all N1 rows, sft_n1_273.jsonl = capped training file, 273/type, whole games;)
+    cmd: "bash {home}/Agent/career/workspace/crater/tools/train_stage.sh sft {stage} {home}/Agent/career/workspace/crater/results/configs/T2_sft.yaml {stage_dir} - {home}/Agent/career/workspace/crater/results/crater15_dataset/sft_n1_273.jsonl"
+  - name: T2_gate
+    kind: gate
+    max_attempts: 1             # a failed validity check HARD-STOPS the chain (STOP + STOP_REPORT.md, waits for the author; no fallback, no extra pass, no retry)
+    gpus: 1
+    needs: [T2_sft]
+    est_hours: 0.25
+    verdict_file: "{home}/Agent/career/workspace/crater/results/crater15_eval_runs/T2g-light/gate_verdict.json"
+    cmd: "python3 {home}/Agent/career/workspace/crater/tools/rented_eval_helper.py mkcodetar --src {home}/Agent/career/workspace/crater --out {workdir}/crater-code.tar.gz && bash {home}/Agent/career/workspace/crater/tools/rented_eval.sh --root {stage_dir}/eval --weights $(cat {dir[T2_sft]}/FINAL_PATH) --tag T2g --light 40 --two-stage --crater-tar {workdir}/crater-code.tar.gz all"
+  # QA CALIBRATION of the T2 weights = MEASUREMENT ONLY, OPTIONAL (a failure warns, never stops the chain). Fallback box: needs 1 GPU and runs BEFORE T4 in a 2-GPU queue (about 0.35 h); on Modal it lives in the eval queue instead (T4 never waits).
+  - name: T2_qa_calib
+    kind: eval
+    optional: true
+    max_attempts: 1
+    gpus: 1
+    needs: [T2_gate]
+    est_hours: 0.35
+    cmd: "bash {home}/Agent/career/workspace/crater/tools/qa_calibration_stage.sh --weights $(cat {dir[T2_sft]}/FINAL_PATH) --root {stage_dir}/eval --out {stage_dir}/qa --k 15 --n 10 --stages 'setup unpack check_format serve' -- --crater-tar {workdir}/crater-code.tar.gz"
+  - name: T4_selfplay
+    kind: train
+    gpus: 2
+    needs: [T2_gate]
+    est_hours: 8.0
+    cmd: "bash {home}/Agent/career/workspace/crater/tools/train_stage.sh rl {stage} {home}/Agent/career/workspace/crater/results/configs/T4_selfplay.yaml {stage_dir} {dir[T2_sft]}"
+  # GAME SCORE: 240 games per opponent = ONE game per evaluation map, NO seat swap (--seats parity: the model's seat alternates with the map index, 15/15 per type; --seats both stays available, off).
+  # {M}_eval_s1 = games (bot + previous) + transfer seed 20261217; {M}_eval_s2 = transfer seed 20261218 only; {M}_game_score_teacher = manual, needs --yes-api --max-usd and its name in AUTHORISED. Same transfer items/settings as E0: set 1275, cap 4,096, T 0.6 / top-p 0.95.
+  - name: T2_eval_s1
+    kind: eval
+    gpus: 1
+    needs: [T2_gate]
+    est_hours: 0.9
+    cmd: "python3 {home}/Agent/career/workspace/crater/tools/rented_eval_helper.py mkcodetar --src {home}/Agent/career/workspace/crater --out {workdir}/crater-code.tar.gz && bash {home}/Agent/career/workspace/crater/tools/rented_eval.sh --root {stage_dir}/eval --weights $(cat {dir[T2_sft]}/FINAL_PATH) --prev-weights base --tag T2f-s20261217 --seed 20261217 --crater-tar {workdir}/crater-code.tar.gz setup unpack check_format serve game_score_bot game_score_prev transfer pack stop-server"
+  - name: T2_eval_s2
+    kind: eval
+    gpus: 1
+    needs: [T2_eval_s1]
+    est_hours: 0.25
+    cmd: "python3 {home}/Agent/career/workspace/crater/tools/rented_eval_helper.py mkcodetar --src {home}/Agent/career/workspace/crater --out {workdir}/crater-code.tar.gz && bash {home}/Agent/career/workspace/crater/tools/rented_eval.sh --root {stage_dir}/eval --weights $(cat {dir[T2_sft]}/FINAL_PATH) --tag T2f-s20261218 --seed 20261218 --crater-tar {workdir}/crater-code.tar.gz setup unpack check_format serve transfer pack stop-server"
+  - name: T2_game_score_teacher
+    kind: eval
+    gpus: 1
+    needs: [T2_eval_s1]
+    est_hours: 0.4
+    manual: true               # PAID API (Mistral Small 4): never starts unless its name is in AUTHORISED (default: it is NOT); needs --yes-api + --max-usd 5 (expected 1.7 USD, worst case 17 USD per model)
+    max_attempts: 1
+    cmd: "python3 {home}/Agent/career/workspace/crater/tools/rented_eval_helper.py mkcodetar --src {home}/Agent/career/workspace/crater --out {workdir}/crater-code.tar.gz && bash {home}/Agent/career/workspace/crater/tools/rented_eval.sh --root {stage_dir}/eval --weights $(cat {dir[T2_sft]}/FINAL_PATH) --tag T2f-teacher --yes-api --max-usd 5 --crater-tar {workdir}/crater-code.tar.gz setup unpack check_format serve game_score_teacher pack stop-server"
+  - name: T4_eval_s1
+    kind: eval
+    gpus: 1
+    needs: [T4_selfplay]
+    est_hours: 0.9
+    cmd: "python3 {home}/Agent/career/workspace/crater/tools/rented_eval_helper.py mkcodetar --src {home}/Agent/career/workspace/crater --out {workdir}/crater-code.tar.gz && bash {home}/Agent/career/workspace/crater/tools/rented_eval.sh --root {stage_dir}/eval --weights $(cat {dir[T4_selfplay]}/FINAL_PATH) --prev-weights $(cat {dir[T2_sft]}/FINAL_PATH) --tag T4f-s20261217 --seed 20261217 --crater-tar {workdir}/crater-code.tar.gz setup unpack check_format serve game_score_bot game_score_prev transfer pack stop-server"
+  - name: T4_eval_s2
+    kind: eval
+    gpus: 1
+    needs: [T4_eval_s1]
+    est_hours: 0.25
+    cmd: "python3 {home}/Agent/career/workspace/crater/tools/rented_eval_helper.py mkcodetar --src {home}/Agent/career/workspace/crater --out {workdir}/crater-code.tar.gz && bash {home}/Agent/career/workspace/crater/tools/rented_eval.sh --root {stage_dir}/eval --weights $(cat {dir[T4_selfplay]}/FINAL_PATH) --tag T4f-s20261218 --seed 20261218 --crater-tar {workdir}/crater-code.tar.gz setup unpack check_format serve transfer pack stop-server"
+  - name: T4_game_score_teacher
+    kind: eval
+    gpus: 1
+    needs: [T4_eval_s1]
+    est_hours: 0.4
+    manual: true               # PAID API (Mistral Small 4): never starts unless its name is in AUTHORISED (default: it is NOT); needs --yes-api + --max-usd 5 (expected 1.7 USD, worst case 17 USD per model)
+    max_attempts: 1
+    cmd: "python3 {home}/Agent/career/workspace/crater/tools/rented_eval_helper.py mkcodetar --src {home}/Agent/career/workspace/crater --out {workdir}/crater-code.tar.gz && bash {home}/Agent/career/workspace/crater/tools/rented_eval.sh --root {stage_dir}/eval --weights $(cat {dir[T4_selfplay]}/FINAL_PATH) --tag T4f-teacher --yes-api --max-usd 5 --crater-tar {workdir}/crater-code.tar.gz setup unpack check_format serve game_score_teacher pack stop-server"

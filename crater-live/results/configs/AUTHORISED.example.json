@@ -1,0 +1,7 @@
+{
+  "_comment": "EXAMPLE ONLY, inert. Copy to <workdir>/AUTHORISED ONLY after the author's explicit go in the coordinator chat. Stages not listed are not started. NEVER list a *_game_score_teacher stage here by default (paid API, manual stage): add it only on the author's explicit go for that run, together with usd_cap room for the API.",
+  "authorised_by": "the author (fill in with the message id)",
+  "stages": ["T2_sft", "T2_gate"],
+  "usd_cap": 20,
+  "max_hours": {"T2_sft": 3.0, "T2_gate": 0.5}
+}

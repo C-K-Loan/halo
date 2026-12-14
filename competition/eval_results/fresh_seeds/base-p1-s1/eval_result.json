@@ -1,0 +1,32 @@
+{
+ "model": "base",
+ "ruleset": "p1",
+ "rounds_cap": 25,
+ "seed": 1,
+ "opponent": "bot:naive:12",
+ "games": 96,
+ "win": 0,
+ "draw": 0,
+ "loss": 96,
+ "score": 0.0,
+ "wilson95": [
+  0.0,
+  0.0385
+ ],
+ "map_bootstrap95": [
+  0.0,
+  0.0
+ ],
+ "mean_rounds": 0.33,
+ "invalid_reply_share": 0.75,
+ "fresh_maps": {
+  "base": 60000000,
+  "per_type": 12,
+  "manifest_sha256": "9327b39b2e5b8246723f8b0f259e2bdc7ac07a64b56dabc326c74f78af4f79d0"
+ },
+ "prompt_lock_sha256": null,
+ "own_invalid_games": 96,
+ "hit_rate": 0.0,
+ "base_model": "mistralai/Ministral-3-3B-Base-2512@6f9c4b12a95b139af68670a6713616b757923735",
+ "minutes": 6.1
+}

@@ -1,0 +1,53 @@
+# PFa template (concise variant, shared rules text for PFa and PFb). Lines starting with # are stripped at render. Placeholders: crater15/prompt.py, plus {ENEMY_ID} (filled by render_pf.py).
+# Engine citations (all paths under crater/ ; sim = crater/sim.py, par = crater15/par_sim.py):
+#  120 columns, x 0..119, x grows right ........ sim.py:17 W=120 ; worm centre (x+0.5, h+1): sim.py:389-392 (_blast)
+#  height 0 = water, drown ...................... sim.py:_land 337-349, _drown 351
+#  angle 0=right, 90=up, 180=left, same for both  sim.py:launch_velocity (cos for vx): no per-team mirroring anywhere in par.py
+#  speed = 0.4 x power per second ................ sim.py:20 VSCALE ; gravity 10 ..... sim.py:18 ; wind accel 0.3 x wind ..... sim.py:21 and fly() line 324-325 (bazooka only)
+#  wind integer -10..10, new every round ........ sim.py:168-169 ; par.py:wind_of / resolve_round uses wind_of(seed, round)
+#  walk max 12 ................................... par.py:23 WALK ; stops at climb > 3 ... sim.py:24 CLIMB_MAX, par.py walk_b ; stops next to mine ... par.py walk_b (_mines_tripped) ; blocked by enemy start column ... par.py:resolve_round blk
+#  drop > 6 hurts 3 per extra unit ............... sim.py:26-27, _land ; each walk step calls _land (so crates and water count during a walk)
+#  jump 8 columns, clears 9 above start .......... par.py:23 JUMP_D, JUMP_C ; jump_b: stops before a column higher than start+9 (sim.py:475 analogue), map edge, enemy column; lands at the end, water there drowns
+#  both end in same column -> both stop one short  par.py:resolve_round (re-run with blocked column), par.py:230-233
+#  order: walk, mines, jump, mines, fire, blasts, mine waves, crate drop ... par.py:resolve_round (docstring + body)
+#  mine: trigger within 1 column of any worm ..... sim.py:61, 414-415 ; 30 dmg, radius 5, shove 4 ... sim.py:48 ; set off by blast within radius ... par.py:blast_waves
+#  blast: 40 dmg, radius 6, crater 4, shove 3 .... sim.py:36-37 ; damage = max(1, round(40 x (1 - d/6))) from the worm centre ... par.py:145 ; shove round(3 x f) away from the blast
+#  all blasts of a round land together, damages add ... par.py:blast_many
+#  bazooka explodes on ground or within 1 of a worm centre (own worm only after 0.4 s) ... sim.py:300 ; out of the map: no blast ... sim.py:293
+#  grenade: no wind, no worm hit, bounce keeps 0.4 vertical 0.6 horizontal, explodes at fuse time or at rest, sinking in water or leaving map: no blast ... sim.py:54, 295, 305, 314
+#  grenade ammo 3, bazooka unlimited ............. sim.py:37 ; fuse 1..5 ... sim.py:55
+#  two shots within 1 of each other at the same step explode at their midpoint ... par.py:28 COLLIDE_R, 285-292
+#  crate +25 HP (no cap) ......................... sim.py:65, _land ; drops at end of rounds 8,16,24 only if the column is free: sim.py:581-586 (turn % 8 == 7 with turn = round index)
+#  cap 25 rounds, more HP wins, equal HP = draw .. par.py:26 CAP_ROUNDS ; par.py:313-322 (cap, cap_draw)
+#  both die in one round = draw .................. par.py:316 (double_kill)
+#  invalid answer: no box / cut off / bad value / unknown weapon / jump not left|right / no grenade left ... parse.py parse_compact, par.py:308 (match ends)
+#  history numbers: "walked N to x" prints the REQUESTED walk and the final column ... prompt.py:_acts ; "N columns from" = |impact x - (enemy x after the jumps + 0.5)| ... prompt.py:_acts
+#% grammar=compact
+{GAME_LINE}
+
+Crater: artillery game, worms A and B. You are {ACTIVE}; {ENEMY_ID} is the enemy.
+
+MAP: x = 0..119, x grows right, same for both players. Column height = ground; a worm stands on top (centre at ground+1). Height 0 = water: a worm there drowns. Blasts dig craters. Wind: whole number -10..10, new each round, positive blows right.
+ROUND: both choose at once, unseen. Then 1) both walk, 2) both jump, 3) both live worms fire from where they now stand, 4) all blasts land together (damage adds up, then shoves).
+- walk N (-12..12, negative = left): one column at a time. Stops early, no error, before a step up of more than 3, at the map edge, before the enemy's start column, next to a mine. Water drowns.
+- jump left or right: 8 columns over anything. Stops early (no error) before a column higher than start ground+9, at the edge, before the enemy's column. Lands on the last column reached.
+- Both ending in one column: both stop one short. Drop over 6: 3 damage per extra unit.
+- Mine: explodes when a worm is within 1 column or a blast lands within its radius. 30 damage, radius 5, shove 4.
+- Crate: a worm stepping or shoved onto it gets +25 HP, no cap. New crate on a free column after rounds 8, 16, 24.
+- bazooka: unlimited. Angle, power. Wind pushes it. Explodes on ground or within 1 column of any worm centre (yours too). Off the map: no blast.
+- grenade: 3 each. Angle, power, fuse 1..5 s. No wind. Bounces. Explodes when the fuse ends or at rest. Passes through worms. Water or off the map: no blast.
+- angle: 0 = +x (right), 90 = up, 180 = -x. Launch speed 0.4 x power columns/s, gravity 10, wind accel 0.3 x wind (bazooka). Shots start just above the shooter. Two shots within 1 column at the same moment explode at their midpoint.
+- Blast: 40 damage at centre, 0 at 6 columns (min 1), from the worm's centre; shove up to 3; crater radius 4; hurts you too.
+WIN: kill the enemy. Both die in one round = draw. After round {ROUND_CAP}: more HP wins, equal = draw.
+RESULTS lines: "walked N to x" = the walk asked and the final column; "N columns from X" = horizontal gap to X after both moved; "Positions now" = after blasts and shoves.
+
+ANSWER: one \boxed{...} of space-separated fields, no braces or quotes, in this order: [walk=N] [jump=left|right] WEAPON angle=N power=N [fuse=N]. WEAPON = bazooka or grenade. fuse: grenade only, required there. Whole numbers: walk -12..12, angle 0..180, power 1..100, fuse 1..5. Last \boxed{} counts. INVALID (match ends, you lose): no box, reply cut off, number not whole or out of range, other weapon, grenade with none left, anything else in the box.
+
+Observation:
+{STATE}
+
+{HISTORY}
+
+{YOUR_MOVE}
+
+{INSTRUCTION}

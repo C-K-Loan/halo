@@ -1,0 +1,21 @@
+FLIGHT PHYSICS (bazooka): the shell starts at your column, 1.5 above your ground height.
+Launch speed = 0.4 x power (power 100 = 40 units per second), in the direction of the angle.
+Gravity pulls it down at 10 units/s^2. Wind adds a sideways acceleration of 0.3 x wind
+units/s^2 (positive wind pushes right, negative pushes left). It explodes when it touches
+the ground or a worm.
+
+HOW TO AIM (do this arithmetic once, step by step, and keep the reply short):
+0. If you walk or jump before you shoot, use your NEW column and its ground height below.
+1. dx = enemy x - your x.   dy = (enemy ground + 1) - (your ground + 1.5).
+   If the enemy is to your left, mirror it: use dx = your x - enemy x, flip the sign of the
+   wind, and at the end use angle = 180 - angle.
+2. a = 0.3 x wind.
+3. Pick the angle. Start with 45. Use 60 to 70 instead if the ground in the 3 columns in
+   front of you (towards the enemy) is higher than your ground + 1 (the shell would explode
+   next to you), or if a hill between you and the enemy is higher than both of you.
+   T = tan(angle), C = cos(angle).
+4. t2 = (dx x T - dy) / (5 + 0.5 x a x T).   t = sqrt(t2).
+5. speed = (dx - 0.5 x a x t2) / (C x t).   power = speed / 0.4, rounded.
+6. If power is above 100, take an angle 10 lower and repeat steps 4 and 5 once.
+Do not repeat the rules, do not re-check the answer format, do not try many angles.
+Write the box as plain text, for example \boxed{walk=5 bazooka angle=45 power=62}. No \text, no braces.

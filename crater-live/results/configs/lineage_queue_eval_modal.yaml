@@ -1,0 +1,143 @@
+# (the author, 2026-12-12): QUESTION BRANCH DROPPED. No T6, T6_gate, T8, no T6/T8 eval stages, no release waits. LINEAGE = T2 SFT -> T2_gate -> T4 self-play (100 updates) + upload + copy-off; evaluation for T2 and T4 only. T6/T8 configs stay on disk, unused.
+# the EVALUATION queue on Modal = a SECOND local runner process with its OWN workdir/AUTHORISED/STOP: a failed or stopped evaluation can never stop the training chain (lineage_queue_modal.yaml), and no training stage needs an eval.
+# Run: python3 tools/queue_runner.py run --config results/configs/lineage_queue_eval_modal.yaml --workdir W_EVAL --gpus 1 --min-free-gb 0   (started once; each eval cmd first WAITS on a CPU poll until its parent stage is DONE on the Volume, then ONE 1-GPU container)
+# Each evaluation = ONE function eval_fn (1 H100): vLLM serve of the stage's FINAL weights from the Volume (vllm-serve wrapper), same settings as E0 (cap 4,096, T 0.6 / top-p 0.95, /v1/completions plain text, bot:naive:12 240 games, previous stage as second server 0.42/0.42 in a SECOND phase)
+# via the SAME rented_eval.sh (paths by env); results + SHA256SUMS in the Volume stage dir; copy-off after. TRANSFER ITEMS (GPQA-derived) come from the PRIVATE Volume crater-private-items, mounted only in eval_fn, never in the image/git/HF.
+# STOP_REPORT behaviour of queue_runner unchanged (eval stages max_attempts 2; a failed eval writes STOP_REPORT.md in W_EVAL only). Teacher stages are manual + paid API: only if named in AUTHORISED and the author provides the API secret (CRATER_MODAL_API_SECRET name).
+# FALLBACK weights are on HF (tools/hf_upload.py); pull with tools/hf_pull.sh and evaluate on gpuhost with lineage_queue.yaml's eval stages.
+run_id: lineage1
+lineage: crater1-modal-eval
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+noise_band: {kind: transfer_twice_games_once, models: [T2, T4], transfer_seeds: [20261217, 20261218], base_transfer_seeds: [20261206, 20261216], default_transfer_seed: 20261206, games: once_per_opponent_original_seeds, game_opponents: [bot, previous_stage, teacher_manual], report: pair_report_mean_of_two_seeds}   # seeds live in results/configs/seeds.yaml (preflight checks)
+notify_cmd: "echo NOTIFY {message}"
+stages:
+
+  - name: T2_eval_s1
+    kind: eval
+    gpus: 1
+    est_hours: 0.9
+    max_attempts: 2
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+    bill_after_file: GPU_STARTED   # the CPU poll for the parent stage is NOT billed at the GPU rate; billing starts when the GPU container is requested   # seeds/tags/phases live in modal_app.STAGES (checked by tools/test_modal_app.py)
+  - name: T2_eval_s2
+    kind: eval
+    gpus: 1
+    est_hours: 0.25
+    needs: [T2_eval_s1]
+    max_attempts: 2
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+    bill_after_file: GPU_STARTED   # the CPU poll for the parent stage is NOT billed at the GPU rate; billing starts when the GPU container is requested   # seeds/tags/phases live in modal_app.STAGES (checked by tools/test_modal_app.py)
+  - name: BASE_eval_transfer   # (LOW priority, about 0.4 USD): the BASE model's transfer set once (seed 20261217), same evaluation path as T2_eval_s1; compare pooled vs 0.374
+    kind: eval
+    gpus: 1
+    est_hours: 0.15
+    needs: [T2_eval_s2]
+    max_attempts: 1
+    optional: true
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+    bill_after_file: GPU_STARTED
+  - name: T2_game_score_teacher
+    kind: eval
+    gpus: 1
+    est_hours: 0.4
+    needs: [T2_eval_s1]
+    manual: true               # PAID API (Mistral Small 4): never starts unless its name is in AUTHORISED; the container passes --yes-api --max-usd 5
+    max_attempts: 1
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+    bill_after_file: GPU_STARTED   # the CPU poll for the parent stage is NOT billed at the GPU rate; billing starts when the GPU container is requested   # seeds/tags/phases live in modal_app.STAGES (checked by tools/test_modal_app.py)
+  - name: T2_eval_copyoff
+    kind: copyoff
+    gpus: 0                      # CPU-only Modal function, runs beside the next stage. (queue_runner bills it as 1 GPU while it runs: a small conservative over-count of the USD estimate)
+    est_hours: 0.05
+    max_attempts: 1
+    needs: [T2_eval_s2]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T2_eval_s1 --private yes && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T2_eval_s2 --private yes ) || {{ echo "WARNING: T2_eval_copyoff failed: weights/results of T2_eval_s2 only on the Volume (HF upload or copy-off not verified)" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true
+  # (refines 265): QA CALIBRATION of the T2 weights = MEASUREMENT ONLY, OPTIONAL, non-blocking (a failure warns, never stops anything): 16 groups x up to 15 held-out questions x 10 answers = 2,400 answers, about 0.35 GPU-h = about 1.7 USD in its OWN 1-GPU container.
+  # PLACEMENT (chosen): in THIS eval queue, not before T4: the training chain gets T4 right after the T2 gate (T4 never waits for it, no GPU contention); the stage waits (CPU poll) until the T2 weights are DONE on the Volume.
+  # Its report starts with the strict SIGNAL-SET verdict line USABLE / NOT USABLE; passing family/band cells, v2 training questions covered, needed >= 1,600). The question stage itself stays out of every queue.
+  - name: T2_qa_calib
+    kind: eval
+    optional: true
+    max_attempts: 1
+    gpus: 1
+    est_hours: 0.35
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+    bill_after_file: GPU_STARTED   # the CPU poll for the parent stage is NOT billed at the GPU rate; billing starts when the GPU container is requested   # tag/phases live in modal_app.STAGES
+  - name: T2_qa_calib_copyoff
+    kind: copyoff
+    gpus: 0                      # CPU-only Modal function (queue_runner bills it as 1 GPU while it runs: small conservative over-count)
+    est_hours: 0.05
+    max_attempts: 1
+    needs: [T2_qa_calib]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T2_qa_calib --private no ) || {{ echo "WARNING: T2_qa_calib_copyoff failed: QA calibration report only on the Volume" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true
+  - name: T2_curve_s25   # measurement only (games N=40 + transfer seed 20261217 on the T2 step-25 checkpoint), runs while T4 trains; no gate verdict
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    needs: [BASE_eval_transfer]
+    max_attempts: 1
+    optional: true
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+    bill_after_file: GPU_STARTED
+  - name: T2_curve_s50   # measurement only (games N=40 + transfer seed 20261217 on the T2 step-50 checkpoint), runs while T4 trains; no gate verdict
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    needs: [T2_curve_s25]
+    max_attempts: 1
+    optional: true
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+    bill_after_file: GPU_STARTED
+  - name: T2_curve_s100   # measurement only (games N=40 + transfer seed 20261217 on the T2 step-100 checkpoint), runs while T4 trains; no gate verdict
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    needs: [T2_curve_s50]
+    max_attempts: 1
+    optional: true
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+    bill_after_file: GPU_STARTED
+  - name: T2_curve_s150   # measurement only (games N=40 + transfer seed 20261217 on the T2 step-150 checkpoint), runs while T4 trains; no gate verdict
+    kind: eval
+    gpus: 1
+    est_hours: 0.3
+    needs: [T2_curve_s100]
+    max_attempts: 1
+    optional: true
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+    bill_after_file: GPU_STARTED
+  - name: T4_eval_s1
+    kind: eval
+    gpus: 1
+    est_hours: 0.9
+    max_attempts: 2
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+    bill_after_file: GPU_STARTED   # the CPU poll for the parent stage is NOT billed at the GPU rate; billing starts when the GPU container is requested   # seeds/tags/phases live in modal_app.STAGES (checked by tools/test_modal_app.py)
+  - name: T4_eval_s2
+    kind: eval
+    gpus: 1
+    est_hours: 0.25
+    needs: [T4_eval_s1]
+    max_attempts: 2
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+    bill_after_file: GPU_STARTED   # the CPU poll for the parent stage is NOT billed at the GPU rate; billing starts when the GPU container is requested   # seeds/tags/phases live in modal_app.STAGES (checked by tools/test_modal_app.py)
+  - name: T4_game_score_teacher
+    kind: eval
+    gpus: 1
+    est_hours: 0.4
+    needs: [T4_eval_s1]
+    manual: true               # PAID API (Mistral Small 4): never starts unless its name is in AUTHORISED; the container passes --yes-api --max-usd 5
+    max_attempts: 1
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::wait_ready --stage {stage} && touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+    bill_after_file: GPU_STARTED   # the CPU poll for the parent stage is NOT billed at the GPU rate; billing starts when the GPU container is requested   # seeds/tags/phases live in modal_app.STAGES (checked by tools/test_modal_app.py)
+  - name: T4_eval_copyoff
+    kind: copyoff
+    gpus: 0                      # CPU-only Modal function, runs beside the next stage. (queue_runner bills it as 1 GPU while it runs: a small conservative over-count of the USD estimate)
+    est_hours: 0.05
+    max_attempts: 1
+    needs: [T4_eval_s2]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T4_eval_s1 --private yes && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T4_eval_s2 --private yes ) || {{ echo "WARNING: T4_eval_copyoff failed: weights/results of T4_eval_s2 only on the Volume (HF upload or copy-off not verified)" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true

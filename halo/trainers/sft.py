@@ -12,6 +12,7 @@ from transformers import Trainer
 from trl import SFTTrainer
 from trl.trainer.utils import entropy_from_logits
 
+from halo.callbacks.run_tables import RunTables, RunTablesCallback, build_run_tables
 from halo.distributed.context_parallel.sequence_chunks import cp_local_targets, cp_shift_against_full_labels
 from halo.kernels.logprobs import LABEL_IGNORE_INDEX
 from halo.model_loading.tokenizer_setup import resolve_tokenizer
@@ -25,6 +26,7 @@ from halo.trainers.construction.ctor_slots import get_ctor_arg, get_ctor_config,
 from halo.trainers.construction.trainer_rules import reject_cp_packed_collator, reject_multi_document_collator
 from halo.trainers.distributed_trainer import DistributedTrainerMixin
 from halo.trainers.metrics.world_metrics import WorldMetrics
+from halo.trainers.persample_loss import HiddenStateTap, per_sample_losses
 
 logger = logging.getLogger(__name__)
 
@@ -129,6 +131,9 @@ class DistributedSFTTrainer(DistributedTrainerMixin, SFTTrainer):
     # False for a subclass whose own loss records none of the loss metrics below: their per-log flush would be a
     # world collective carrying nothing.
     RECORDS_LOSS_METRICS: ClassVar[bool] = True
+    # Declared so a trainer built without __init__ reads "no per-sample log".
+    _run_tables: RunTables | None = None
+    _hidden_tap: HiddenStateTap | None = None
 
     def __init__(self, *args, **kwargs):
         _replace_chunked_nll_loss_type(get_ctor_config(args, kwargs, _CTOR_POSITIONS))
@@ -148,6 +153,10 @@ class DistributedSFTTrainer(DistributedTrainerMixin, SFTTrainer):
         self._configure_distributed_modes()
 
         self._loss_metrics = {"train": WorldMetrics(), "eval": WorldMetrics()}
+        self._run_tables: RunTables | None = build_run_tables(self.args.output_dir, "sft")
+        self._hidden_tap: HiddenStateTap | None = None
+        if self._run_tables is not None:
+            self.add_callback(RunTablesCallback(self._run_tables))
 
     def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
         """Under CP, the wrapper's loss on this rank's chunk. Metrics are recorded for the once-per-log flush, where
@@ -161,6 +170,8 @@ class DistributedSFTTrainer(DistributedTrainerMixin, SFTTrainer):
             self._pad_to_cp_multiple(inputs)
         # Set aside: HF pops the labels under a label smoother or a compute_loss_func.
         labels = inputs.get("labels")
+        if getattr(self, "_run_tables", None) is not None:
+            self._arm_hidden_tap(model, cp_shard)
         if cp_shard is not None:
             # No num_items_in_batch: per-token loss scaling is wrong under CP.
             loss, outputs = Trainer.compute_loss(self, model, inputs, return_outputs=True)
@@ -173,10 +184,44 @@ class DistributedSFTTrainer(DistributedTrainerMixin, SFTTrainer):
                 )
             loss = self._weigh_router_aux_loss(model, loss, outputs, num_items_in_batch)
         training = self.model.training
+        if getattr(self, "_run_tables", None) is not None and training and cp_shard is None:
+            self._buffer_persample_losses(labels, inputs.get("position_ids"))
         _record_loss_metrics(
             self._loss_metrics["train" if training else "eval"], outputs, inputs, labels, cp_shard, training=training
         )
         return (loss, outputs) if return_outputs else loss
+
+    def _arm_hidden_tap(self, model, cp_shard) -> None:
+        """Arms the backbone tap for this forward; a failure is logged and counted, and the fifth switches the log off."""
+        if self._run_tables is None or cp_shard is not None or not self.model.training:
+            return
+        with self._run_tables.failures.guard("per-sample loss hook"):
+            if self._hidden_tap is None:
+                self._hidden_tap = HiddenStateTap(model)
+            self._hidden_tap.armed = True
+        self._retire_on_repeated_failures()
+
+    def _buffer_persample_losses(self, labels, position_ids) -> None:
+        tap = self._hidden_tap
+        if tap is None:
+            return
+        hidden, tap.armed, tap.hidden = tap.hidden, False, None
+        if hidden is None or labels is None:
+            return
+        with self._run_tables.failures.guard("per-sample loss"):
+            rows = per_sample_losses(hidden, labels, position_ids, tap.head)
+            for row in rows:
+                row.update(score=row["loss_sum"], loss=row["loss_mean"])
+            self._run_tables.pending.extend(rows)
+        self._retire_on_repeated_failures()
+
+    def _retire_on_repeated_failures(self) -> None:
+        tables = self._run_tables
+        if tables is not None and tables.failures.count >= tables.failures.limit:
+            logger.warning("Per-sample logging switched off after repeated failures; training continues.")
+            if self._hidden_tap is not None:
+                self._hidden_tap.close()
+            self._run_tables = self._hidden_tap = None
 
     def _add_trl_forward_inputs(self, inputs, prediction_loss_only: bool | None) -> None:
         """The forward inputs ``SFTTrainer.compute_loss`` adds: router logits where TRL weighs the aux loss and, under

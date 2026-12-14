@@ -1,0 +1,31 @@
+# T4c60 = HP-shaped self-play (crater_p1_hp) from T4 f1 UPDATE 60, own workdir W_T4C60. Cap 20 USD for the first 20 updates; the watcher stops after update 20 (checkpoint-40) unless released.
+run_id: lineage1
+lineage: crater1-modal-T4c60
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+notify_cmd: "echo NOTIFY {message}"
+stages:
+  - name: T4c60_selfplay_hp
+    kind: train
+    gpus: 2
+    est_hours: 2.1              # cap 20 USD = 2.1 h x 9.5; binding stop = in-container ledger (STAGE_CAP_H 2.1) + AUTHORISED usd_cap 20
+    max_attempts: 2
+    manual: true               # (T4c) starts ONLY on explicit release (the author): python3 tools/release_stage.py --workdir W_T4B --stage T4c60_selfplay_hp --max-hours 6.0, after the running T4 and its evals are SAFE (never in parallel)
+    release_note: "T4 + its evals safe; headroom vs limit checked; START CHECK watcher (tools/t4b_watch.py) running"
+    cmd: "modal run --detach {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+  - name: T4c60_selfplay_hp_upload
+    kind: upload
+    gpus: 0
+    est_hours: 0.3
+    max_attempts: 1
+    needs: [T4c60_selfplay_hp]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::upload_weights --stage T4c60_selfplay_hp --prune no --owner "${{CRATER_HF_OWNER:-}}" ) || {{ echo "WARNING: T4c60_selfplay_hp_upload failed: weights of T4b only on the Volume (HF upload not verified)" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true
+  - name: T4c60_selfplay_hp_copyoff
+    kind: copyoff
+    gpus: 0
+    est_hours: 0.05
+    max_attempts: 1
+    needs: [T4c60_selfplay_hp]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T4c60_selfplay_hp ) || {{ echo "WARNING: T4c60_selfplay_hp_copyoff failed: results of T4b only on the Volume" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true

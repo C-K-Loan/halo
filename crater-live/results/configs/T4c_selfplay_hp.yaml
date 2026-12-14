@@ -1,0 +1,108 @@
+# T4c: T4 self-play CONTINUED WITH THE HP-SHAPED REWARD (env crater_p1_hp: win/loss +-1 or round-cap = hp shaping s = 0.5*(enemy_hp_lost - own_hp_lost)/100, equal-hp cap draw and double kill -0.5, invalid unchanged; see crater_p1_hp/__init__.py).
+# COPY of the locked T4_selfplay.yaml; changed lines marked 'T4c:'/. Parent = T2 step 25 (PARENT_CKPT /mnt/crater/W/stages/T2_sft/ckpt/checkpoint-25), same as T4_selfplay_f1.
+# T4 self-play from T2 section 5; seeding; 186/187 save policy). Halo ENVIRONMENT arm, env `crater_p1_selfplay` was crater_spiral).
+# Launch (queue stage T4_selfplay): vLLM server on the second GPU, then
+#   HALO_PERSAMPLE_LOG=1 HALO_RUN_ID=T4_selfplay CUDA_VISIBLE_DEVICES=<trainer gpu> torchrun --nproc_per_node=1 scripts/training/grpo/environmental.py <this file>
+# (template header examples/grpo/environmental/environmental-grpo-template.yaml:2-3). placeholder tokens (at-signs) filled by the queue pre-step. NOT RUN.
+model_name_or_path: "@@PARENT@@"                              # = T2 final weights (derived by the queue; T8 uses the T6 weights)
+# base pin: this stage loads LOCAL weights derived from T2 (no hub revision here); the Hub base is pinned once, in T2_sft.yaml model_revision 6f9c4b12a95b139af68670a6713616b757923735
+attn_implementation: flash_attention_2
+use_peft: false
+freeze_layers_patterns: ["*vision_tower*", "*multi_modal_projector*"]    # the generic key (freeze_vision_tower does not exist in the GRPO scripts)
+chat_template: "@@CHAT_TEMPLATE@@"                            # same base wrapper as the SFT (the server gets the same file via --chat-template)
+force_chat_template: true
+
+environment_type: crater_p1_hp                         # P1 prompt + parser of the teacher data, SPIRAL rewards; ONE EPISODE PER SEAT, the other seat = the current policy over HTTP (crater_p1/halo_env.py)
+max_turns: 25                                               # = the round cap (a full match is 25 replies of the own seat)
+environment_kwargs:
+  run_seed: 20261215  # SAME seed as T4_selfplay_f1 (the step-25 parent never saw those maps; update-by-update comparable; 50 updates stay below the map-range wrap)
+  max_episodes_per_update: 256                              # stride of the game index; must equal the trainer's max_episodes_per_update
+  episodes_per_map: 2                                       # the two seats of a game share a map (adjacent slots)
+  cap: 25
+  valid_starts: true                                        # skip self-play maps whose start fails the teacher validity rule (37 percent of plain seeds fail, MEASURED); false = spiral_env seeding exactly
+  overlap_opponent: true                                    # ask the opponent for round r+1 while the own seat is generating
+  opponent_urls: ["http://127.0.0.1:8000"]                  # = rollout_server_url (the SAME vLLM server: the opponent is the current policy)
+  opponent_model: crater                                    # = model_name below
+  opponent_temperature: 1.0                                 # = rollout_temperature / top_p / max_tokens below (same sampling for both seats)
+  opponent_top_p: 1.0
+  opponent_max_tokens: 4096
+  opponent_timeout: 900.0
+  opponent_retries: 6
+  game_log_path: "@@OUT@@/p1_games.jsonl"                   # one line per finished seat-episode: update_index, seat, seed, map type, rounds, reward, end kind, invalid side
+rewards:
+  - source: environment
+
+rollout_backend: vllm
+rollout_server_url: "http://127.0.0.1:8000"
+rollout_actor_budget: 32
+rollout_temperature: 1.0
+rollout_top_p: 1.0
+rollout_top_k: -1
+rollout_min_p: 0.0
+rollout_repetition_penalty: 1.0
+rollout_max_tokens: 4096
+enable_prefetch: false
+sync_weights_every_n_steps: 1                               # steps: also pushes after the first pass of a collection (harmless, no rollout in between); 2 would push once per update
+train_on_sampled_tokens: true
+request_timeout: 600.0
+episode_timeout: 2400.0                                    # 25 rounds x (own + opponent reply), overlapped
+model_name: crater
+
+# --- Prompt rows only feed the sampler (the env builds each map from the run seed): file written by the queue pre-step ---
+dataset:
+- "@@OUT@@/selfplay_prompts.jsonl"
+prompt_field: prompt
+context_fields: [id]
+max_prompt_length: null
+
+# --- GRPO: 16 episodes per block = 8 games; whole games until >= 128 moves, exactly 128 rows kept, trained twice ---
+num_generations: 16                                         # block = whole-batch group size
+moves_per_update: 128
+max_episodes_per_update: 256                                # trainer cap (16 blocks)
+num_iterations: 2
+beta: 0.0
+epsilon: 0.2
+loss_type: dapo
+scale_rewards: none
+drop_degenerate_groups: true                                # Halo environmental default, written explicitly)
+mask_truncated_completions: false
+per_device_train_batch_size: 1
+steps_per_generation: 16
+gradient_accumulation_steps: 16                             # block = 1 x 16 = 16 episodes option (a))
+
+max_steps: 100  # T4c: 50 updates configured the watcher STOPs after update 20 = checkpoint-40 unless released)
+learning_rate: 1.0e-06
+lr_scheduler_type: constant
+warmup_steps: 0
+weight_decay: 0.0
+max_grad_norm: 1.0
+bf16: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+# --- Seeds ---
+seed: 20261212
+data_seed: 20261213
+# vLLM sampler seed: no Halo key; it is the server flag --seed 20261214 (queue command)
+
+# --- Checkpoints (units = OPTIMIZER STEPS, 2 per update): weights-only every 20 steps = every 10 updates, FULL resumable state at step 200 = update 100 ---
+output_dir: "@@OUT@@/ckpt"
+save_strategy: steps
+save_steps: 20                                              # steps (= every 10 updates); must be a multiple of 2 so a save lands on a collection boundary
+save_total_limit: null
+save_only_model: true
+full_state_at_steps: [100]
+full_state_every: 20          # steps: rolling full resumable state every 10 updates (previous demoted after the new one verifies); [200] is kept for good unit fixed 244c)
+eval_strategy: "no"
+
+# --- Logging ON ---
+logging_steps: 1                                            # per optimizer step: 2 log rows per update (the rows of one collection share its rollout metrics)
+log_phase_times: true                                       # phase_time/* rows for the profiling (AsyncRolloutConfig.log_phase_times)
+logging_first_step: true
+report_to: none
+persample_log: true                                         # updates.jsonl + persample/upd-N.jsonl (ids, numbers; also HALO_PERSAMPLE_LOG=1)
+save_completions: true                                      # completions/completions_<step>/ parquet WITH the reply text
+log_completions: true
+num_completions_to_print: 2
+enable_efficiency_metrics: true
+report_mfu_diagnostics: true

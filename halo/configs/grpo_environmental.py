@@ -7,6 +7,7 @@ from dataclasses import dataclass, field, fields
 from datetime import timedelta
 from typing import Any, ClassVar, Literal
 
+from halo.callbacks.full_state_checkpoint import parse_full_state_every, parse_full_state_steps
 from halo.config_validation import (
     ValidatedConfig,
     differs_from_default,
@@ -433,6 +434,49 @@ class AsyncRolloutConfig(
             "sampling/degenerate_group_frac. See agent-docs/training-methods/async-grpo/objective.md#advantages."
         },
     )
+    persample_log: bool = field(
+        default=False,
+        metadata={
+            "help": "Write one impact row per training row and update (persample/upd-N.jsonl under output_dir) and the "
+            "per-update table updates.jsonl: ids and numbers only. HALO_PERSAMPLE_LOG=1 turns it on too."
+        },
+    )
+    moves_per_update: int | None = field(
+        default=None,
+        metadata={
+            "help": "SPIRAL's self-play unit: collect whole games (blocks of the config's per-update episodes) until at "
+            "least this many moves (valid replies) exist, then keep exactly this many by a seeded random pick over the "
+            "per-reply rows, after the advantages are computed. The group becomes ALL collected episodes (one group per "
+            "update; the config's num_generations only sizes a block). None = off. Needs scale_rewards: none, "
+            "train_on_sampled_tokens, prefetch off and one training rank."
+        },
+    )
+    full_state_at_steps: list[int] | None = field(
+        default=None,
+        metadata={
+            "help": "Updates at which the checkpoint is a FULL resumable state (optimizer, scheduler, RNG, trainer "
+            "state, dataloader position) although save_only_model is true; the other saves stay weights-only. For an "
+            "exact resume (e.g. 100 -> 200). None = off, behaviour unchanged. Costs the optimizer state on disk per "
+            "listed step."
+        },
+    )
+    full_state_every: int | None = field(
+        default=None,
+        metadata={
+            "help": "Rolling FULL resumable state: every N updates the save is full (optimizer, scheduler, RNG, trainer "
+            "state), is verified (manifest of sizes and hashes), and only then the PREVIOUS rolling full state loses its "
+            "optimizer files (its weights stay, as a weights-only checkpoint). Updates listed in full_state_at_steps are "
+            "never demoted. The only verified full state is never deleted. None = off. Needs save_only_model: true. "
+            "Costs one full state of disk (weights + optimizer) at a time, plus the kept ones."
+        },
+    )
+    max_episodes_per_update: int | None = field(
+        default=None,
+        metadata={
+            "help": "Safety cap on the episodes one moves_per_update collection may roll out; reaching it raises. "
+            "None = 16 blocks of the config's per-update episodes."
+        },
+    )
     rollout_stop_tokens: list[str] = field(
         default_factory=list,
         metadata={
@@ -525,6 +569,12 @@ class AsyncRolloutConfig(
         false``, so the engine's renders and the trainer's close the reasoning block alike."""
         super()._validate_fields()
         owner = type(self).__name__
+        require_int(owner, ge=1, **present(moves_per_update=self.moves_per_update))
+        require_int(owner, ge=1, **present(max_episodes_per_update=self.max_episodes_per_update))
+        parse_full_state_steps(self.full_state_at_steps)
+        parse_full_state_every(self.full_state_every)
+        if self.max_episodes_per_update is not None and self.moves_per_update is None:
+            raise ValueError("max_episodes_per_update caps a moves_per_update collection: set moves_per_update too")
         # A 0 divides by zero (the sync period, the empty actor list), reads as unset or fails inside the DataLoader.
         require_int(
             owner,

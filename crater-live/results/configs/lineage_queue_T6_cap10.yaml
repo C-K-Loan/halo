@@ -1,0 +1,31 @@
+# T6_cap10 (STAGED ONLY, NOT LAUNCHED): crater_p1_selfplay (original reward, ROUND CAP 10) self-play from T4 f1 UPDATE 100 (checkpoint-200; PARENT=u60 alternative), own workdir W_T6. Cap 15 USD for 20 updates (1.58 h x 9.5); watcher: tools/t6_watch.py.
+run_id: lineage1
+lineage: crater1-modal-T6
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+notify_cmd: "echo NOTIFY {message}"
+stages:
+  - name: T6_cap10
+    kind: train
+    gpus: 2
+    est_hours: 1.58             # cap 15 USD = 1.58 h x 9.5; binding stop = in-container ledger (STAGE_CAP_H 1.58) + AUTHORISED usd_cap 15
+    max_attempts: 2
+    manual: true               # (T4c) starts ONLY on explicit release (the author): python3 tools/release_stage.py --workdir W_T6 --stage T6_cap10 --max-hours 1.58, after the running T4 and its evals are SAFE (never in parallel)
+    release_note: "T4 + its evals safe; headroom vs limit checked; START CHECK watcher (tools/t6_watch.py, label t6-watch) running"
+    cmd: "modal run --detach {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+  - name: T6_cap10_upload
+    kind: upload
+    gpus: 0
+    est_hours: 0.3
+    max_attempts: 1
+    needs: [T6_cap10]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::upload_weights --stage T6_cap10 --prune no --owner "${{CRATER_HF_OWNER:-}}" ) || {{ echo "WARNING: T6_cap10_upload failed: weights of T4d only on the Volume (HF upload not verified)" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true
+  - name: T6_cap10_copyoff
+    kind: copyoff
+    gpus: 0
+    est_hours: 0.05
+    max_attempts: 1
+    needs: [T6_cap10]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T6_cap10 ) || {{ echo "WARNING: T6_cap10_copyoff failed: results of T4d only on the Volume" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true

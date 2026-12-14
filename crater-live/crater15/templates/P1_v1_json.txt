@@ -1,0 +1,15 @@
+# Crater 1.5 template P1 (Full rules). Placeholders: see crater15/prompt.py. Sentences: crater15/wording.py.
+{GAME_LINE}
+
+{RULES_FULL}
+
+{ANSWER_JSON}
+
+Observation:
+{STATE}
+
+{HISTORY}
+
+{YOUR_MOVE}
+
+{INSTRUCTION}

@@ -1,0 +1,106 @@
+# T6 question stage: Halo ENVIRONMENT arm (async environmental GRPO), single turn (max_turns 1), crater_q environment.
+# Launch (rented H100, vLLM server on the GPU the trainer does not take, crater/ mounted so crater_q is importable and
+# halo-image/registry.py registers `crater_q`):  torchrun --nproc_per_node=1 scripts/training/grpo/environmental.py <this file>
+# Recipe (LOCKED, translated in results/question_stage_envarm_recipe.md): ONE optimizer step on 256
+# answers per update (32 questions x 8 answers), 100 updates, reward centred and divided by the std PER QUESTION GROUP,
+# beta 0.001 against the frozen TeacherSFT reference, all-equal groups masked (no resampling), cut/unparsable = reward 0
+# and trained on, T 1.0, reply cap 4096, constant LR 1e-6 no warm-up, dapo loss, epsilon 0.2.
+# PLACEHOLDERS (fill before launch): <...>. NOT RUN: needs the author's explicit go (GPU smoke first, see the recipe file).
+
+# --- Model: TeacherSFT checkpoint (T2 final weights) = policy start AND frozen KL reference (the reference is built from this path) ---
+model_name_or_path: "@@PARENT@@"                       # T2 final weights (derived by the queue)
+# base pin: this stage loads LOCAL weights derived from T2 (no hub revision here); the Hub base is pinned once, in T2_sft.yaml model_revision 6f9c4b12a95b139af68670a6713616b757923735
+attn_implementation: flash_attention_2
+use_peft: false                     # full fine-tune (a frozen full reference copy is held on the GPU: beta != 0)
+freeze_layers_patterns: ["*vision_tower*", "*multi_modal_projector*"]   # vision tower frozen (generic key; raises if nothing matches)
+chat_template: "@@CHAT_TEMPLATE@@"        # the SAME base wrapper as T2/T4 (crater15/base_wrapper.CHAT_TEMPLATE_JINJA); the server gets it via --chat-template
+force_chat_template: true
+
+# --- Environment (EnvironmentConfig) ---
+environment_type: crater_q
+max_turns: 1                        # single turn: one reply per question
+environment_kwargs:
+  prompt_wrapper: base              # ONE user message (system text folded in front), "Reply:" separator added by the chat template = T2's format
+  question_keep_bands: null         # ONE FLAG, default OFF (null = all groups, the standard run). To filter: "@@CRATER@@/results/crater_q_dataset_v2/kept_bands.json" (tools/make_kept_bands.py from the T2 calibration report). Band level only; held-out never filtered
+  system_prompt: "Reason step by step, then give your final answer in \\boxed{}."   # folded into the user text; the author to confirm wording (Decisions 12-06)
+rewards:
+  - source: environment             # the grader's 0/1, weight 1, no format bonus
+
+# --- Rollouts (AsyncRolloutConfig) ---
+rollout_backend: vllm               # vLLM needs --return-tokens-as-token-ids (train_on_sampled_tokens)
+rollout_server_url: "http://127.0.0.1:8000"
+rollout_actor_budget: 32
+rollout_temperature: 1.0            # env-arm default is 0.7: must be set
+rollout_top_p: 1.0
+rollout_top_k: -1
+rollout_min_p: 0.0
+rollout_repetition_penalty: 1.0
+rollout_max_tokens: 4096            # reply cap; env-arm default is 32768: must be set. A reply cut here = reward 0, trained on
+# rollout_thinking: false           # only if the Ministral chat template reads enable_thinking (check before the smoke)
+enable_prefetch: false              # strictly on-policy rollouts (one server anyway)
+sync_weights_every_n_steps: 1
+train_on_sampled_tokens: true
+request_timeout: 600.0
+episode_timeout: 900.0
+model_name: crater                 # the --served-model-name of the vLLM server
+
+# --- Dataset (EnvironmentalGRPOScriptArguments): Halo-ready file made by `python -m crater_q.halo_env train.jsonl train.halo.jsonl` ---
+dataset:
+- "@@CRATER@@/results/crater_q_dataset_v2/train.halo.jsonl"   # made by the queue pre-step (python -m crater_q.halo_env train.jsonl train.halo.jsonl); 6,400 rows (sized for 200 updates; run 100 -> 3,200 questions, a continuation reads the rest)
+# test_size: UNSET on purpose (must be > 0 when set): the held-out set is scored offline at the checkpoints
+prompt_field: prompt
+answer_field: answer
+context_fields: [id, family, scene, tol, map_seed, band]      # band becomes a band/<name>/... slice and the per-group keys outcome/correct_group_<family>_<band>)
+max_prompt_length: null
+seed: 20261212                      # HF seed (trainer RNGs); the same value as T2/T4/T8 table)
+data_seed: 20261213                 # sampler order (RepeatSampler); vLLM server --seed 20261214 is a server flag (no Halo key)
+
+# --- GRPO ---
+num_generations: 8                  # the group = the 8 consecutive episodes of one dataset row (one question)
+num_iterations: 1                   # one pass, nothing off-policy
+beta: 0.001                         # KL; reference = frozen copy of model_name_or_path (TeacherSFT)
+epsilon: 0.2
+loss_type: dapo
+scale_rewards: group                # centred and divided by the std of each question's group (NOT batch; NOT none)
+drop_degenerate_groups: true        # all-equal groups masked from loss and normaliser; no resampling
+mask_truncated_completions: false   # (default) cut replies stay in
+persample_log: true                 # persample/upd-N.jsonl + updates.jsonl (ids and numbers), per-family logging is in the train metrics
+# moves_per_update: UNSET on purpose (it forces scale_rewards none and one whole-batch group)
+
+# --- Batch geometry: 16 x 16 = 256 rows per optimizer step; steps_per_generation 16 = one generation round of 256 = ONE step ---
+per_device_train_batch_size: 16     # geometry; micro-batch rows per forward. If OOM: 8 / 32 / 32 (keep the product 256 and spg = GA)
+gradient_accumulation_steps: 16
+steps_per_generation: 16            # must equal gradient_accumulation_steps (aligned, on-policy, one optimizer step per update)
+# generation_batch_size: leave unset (derived = 16 x 16 = 256)
+
+# --- Training ---
+max_steps: 100
+learning_rate: 1.0e-06
+lr_scheduler_type: constant
+warmup_steps: 0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+# --- Output / checkpoints (units = OPTIMIZER STEPS = updates here: num_iterations 1, spg == GA -> 1 step per update; step unit audit weights-only every 10, FULL state at 100 ---
+output_dir: "@@OUT@@/ckpt"
+save_strategy: steps
+save_steps: 10
+save_total_limit: null
+save_only_model: true
+full_state_at_steps: [100]
+full_state_every: 10          # rolling full resumable state every 10 updates (previous demoted after the new one verifies); [100] is kept for good
+eval_strategy: "no"
+
+# --- Logging ---
+logging_steps: 1
+log_phase_times: true               # phase_time/* rows for the profiling
+logging_first_step: true
+report_to: none
+log_completions: true
+save_completions: true                      # completions/ parquet WITH the reply text (persample rows have ids and numbers only)
+enable_efficiency_metrics: true     # off by default
+report_mfu_diagnostics: true
+weight_decay: 0.0
+max_grad_norm: 1.0
+bf16: true
+num_completions_to_print: 2

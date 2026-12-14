@@ -1,0 +1,15 @@
+# Crater 1.5 template P2 (Short rules).
+{GAME_LINE}
+
+{RULES_SHORT}
+
+{ANSWER_JSON}
+
+Observation:
+{STATE}
+
+{HISTORY}
+
+{YOUR_MOVE}
+
+{INSTRUCTION}

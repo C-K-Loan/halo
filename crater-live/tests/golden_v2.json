@@ -1,0 +1,1868 @@
+{
+ "rules_sha256": {
+  "default": "5800c11fe129234d9e7b17a021f6ba81255b3b9dc4aac7db5334a7d3044ab501",
+  "no_map": "5800c11fe129234d9e7b17a021f6ba81255b3b9dc4aac7db5334a7d3044ab501",
+  "map_only": "5800c11fe129234d9e7b17a021f6ba81255b3b9dc4aac7db5334a7d3044ab501",
+  "rle_terrain": "5800c11fe129234d9e7b17a021f6ba81255b3b9dc4aac7db5334a7d3044ab501",
+  "geometry": "5800c11fe129234d9e7b17a021f6ba81255b3b9dc4aac7db5334a7d3044ab501",
+  "rules_formula": "2da65605cfcb52d0cfa7ee1e165329f88c50ed15538aa1ea625d528604442552",
+  "rules_nonumbers": "59fd767744bfb122bcc4f47cea3d86286f3c60f4c042ca29ece580137d078ba8",
+  "history0": "5800c11fe129234d9e7b17a021f6ba81255b3b9dc4aac7db5334a7d3044ab501",
+  "think": "f1d75b6027475baf726503cc912cf3c14c2a16e3d3d08fb2c5c98f4076710954",
+  "steps": "90bd5afa8b9a8e6d956720aaf2bea9cc2b0b1ad3b6447ea3a4825824f251e4ea",
+  "style_aggressive": "d4cbf35762c1f42de64e720f0e51e2a4e46593819af6d66e8fbbf357c3c9c8ed",
+  "style_careful": "523d0c684cc1943e85ae41aba70e13ef7a6813b63bc65f1b63b7900cf5f706f6",
+  "style_diverse": "ef1cab3e20ec1c60228d1debc32f81a58d4288f2df0c0972e2c787b7720710bc",
+  "aimassist": "4d0e2ef1cf146a4cc123b1875e0267e8a1c9a5429395420a98f89bc0ea835598",
+  "weapons_headers": "6220e7f46fb9b2b629a7a8751135af55e76d0f544703b56ea7eb4ef2d3ee70e8",
+  "weapons_prose": "df9e3dc1c9e82aa5962abaeed79ac037df3282b6b9ef4b0e61c32530fa87e99d",
+  "weapons_both": "61030eda664aed8b94f6ad371889a146f6f46ac60845e0276df53cc477ba98b4",
+  "formula_steps": "8f4ccbca9483c315acbe8a161d3aee5b09144cde4596bf8f78cb9a9e174ab4c5",
+  "free_think": "4627031cab20b1f3a8f7ba59791b0ab8517056eade82f563969e87c1560d85d8",
+  "aimassist_move": "ba632f9bb23a4525d86992798f93611ce2ec5c0425dc073179cbc4c79059058c"
+ },
+ "observe_sha256": {
+  "default": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c",
+  "no_map": "2e70a4b1f88972093ee04968d540e409168e185b899d385c7e229e2d780a3511",
+  "map_only": "4457dc7a4bf024c4f743d2b0a1a776c3838324ebd98ed593c776e939638ca8fb",
+  "rle_terrain": "7a94249f417f0c0168b540d1a7764bf5c2436b42ebdbcba2ea52047dad516fb9",
+  "geometry": "5d7b84d31af08ab041319efaed917fd5b712c6d2c27df3dfc5158775e21c0522",
+  "rules_formula": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c",
+  "rules_nonumbers": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c",
+  "history0": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c",
+  "think": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c",
+  "steps": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c",
+  "style_aggressive": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c",
+  "style_careful": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c",
+  "style_diverse": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c",
+  "aimassist": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c",
+  "weapons_headers": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c",
+  "weapons_prose": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c",
+  "weapons_both": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c",
+  "formula_steps": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c",
+  "free_think": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c",
+  "aimassist_move": "06822eab7da48cb2d8b0b9a851aed6dc20de1c30ccdf92cd8feddefa5dfdbf7c"
+ },
+ "observe_seed": 3,
+ "replies": [
+  {
+   "reply": "{\"plan\": \"Lob a high bazooka shot at B1 on the hill to calibrate\", \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 70}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 70,
+    "plan": "Lob a high bazooka shot at B1 on the hill to calibrate"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka left at nearest enemy A1 without moving, using a flat-ish up-left angle, and correct from the result\", \"weapon\": \"bazooka\", \"angle\": 140, \"power\": 40}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 140,
+    "power": 40,
+    "plan": "Fire bazooka left at nearest enemy A1 without moving, using a flat-ish up-left angle, and correct from the result"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Advance right and fire a long shot to test range\", \"move\": 6, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 100}",
+   "parsed": {
+    "weapon": "bazooka",
+    "move": 6,
+    "angle": 45,
+    "power": 100,
+    "plan": "Advance right and fire a long shot to test range"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Last shot flew about 60 columns so power scales roughly with the square root of distance; scale power down to about 33 at angle 140 to reach A1 about 44 columns left\", \"weapon\": \"bazooka\", \"angle\": 140, \"power\": 33}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 140,
+    "power": 33,
+    "plan": "Last shot flew about 60 columns so power scales roughly with the square root of distance; scale power down to about 33 at angle 140 to reach A1 about 44 columns left"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Bazooka at B1 using calibrated range, angle 50 power 75\", \"weapon\": \"bazooka\", \"angle\": 50, \"power\": 75}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 50,
+    "power": 75,
+    "plan": "Bazooka at B1 using calibrated range, angle 50 power 75"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"The ridge around x 70 to 90 blocked the last shot so use a higher lob at angle 120 to clear it and reach A1 at x 46 against a headwind of plus 10\", \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 40}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 40,
+    "plan": "The ridge around x 70 to 90 blocked the last shot so use a higher lob at angle 120 to clear it and reach A1 at x 46 against a headwind of plus 10"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Repeat the 60 degree lob at B1, slightly more power for the leftward wind\", \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 71}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 71,
+    "plan": "Repeat the 60 degree lob at B1, slightly more power for the leftward wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Wind now blows right so a lob at 140 needs more power than before to reach A1 at x 46 about 26 columns left, try power 31\", \"weapon\": \"bazooka\", \"angle\": 140, \"power\": 31}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 140,
+    "power": 31,
+    "plan": "Wind now blows right so a lob at 140 needs more power than before to reach A1 at x 46 about 26 columns left, try power 31"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Long 50 degree bazooka at B1, power trimmed for the tailwind\", \"weapon\": \"bazooka\", \"angle\": 50, \"power\": 80}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 50,
+    "power": 80,
+    "plan": "Long 50 degree bazooka at B1, power trimmed for the tailwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Headwind of plus 10 kills bazooka range and the ridge blocks flat shots so throw a grenade which ignores wind on a high lob at angle 120 toward A1 at x 46\", \"weapon\": \"grenade\", \"angle\": 120, \"power\": 35, \"fuse\": 3}",
+   "parsed": {
+    "weapon": "grenade",
+    "angle": 120,
+    "power": 35,
+    "fuse": 3,
+    "plan": "Headwind of plus 10 kills bazooka range and the ridge blocks flat shots so throw a grenade which ignores wind on a high lob at angle 120 toward A1 at x 46"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"60 degree lob over the hill at B2, power 72 for the headwind\", \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 72}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 72,
+    "plan": "60 degree lob over the hill at B2, power 72 for the headwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Wind is now a light tailwind of minus 5 so a high lob at angle 120 clears the ridge, and I cut power to 33 because the earlier headwind shot fell short and tailwind should add range\", \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 33}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 33,
+    "plan": "Wind is now a light tailwind of minus 5 so a high lob at angle 120 clears the ridge, and I cut power to 33 because the earlier headwind shot fell short and tailwind should add range"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"High 70 degree lob at B2 with near-zero wind, power 66\", \"weapon\": \"bazooka\", \"angle\": 70, \"power\": 66}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 70,
+    "power": 66,
+    "plan": "High 70 degree lob at B2 with near-zero wind, power 66"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shots at 120 fall short so use a higher lob at angle 130 with power 34 to clear the ridge and use the tailwind of minus 6 to reach A1 at x 46\", \"weapon\": \"bazooka\", \"angle\": 130, \"power\": 34}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 130,
+    "power": 34,
+    "plan": "Shots at 120 fall short so use a higher lob at angle 130 with power 34 to clear the ridge and use the tailwind of minus 6 to reach A1 at x 46"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Steep 70 degree long lob at wounded B2, power 85\", \"weapon\": \"bazooka\", \"angle\": 70, \"power\": 85}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 70,
+    "power": 85,
+    "plan": "Steep 70 degree long lob at wounded B2, power 85"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"My bazooka lobs keep landing short near the ridge so use the airstrike now on A1 at x 46, aiming at 47 to allow for the minus 6 wind pushing bombs left\", \"weapon\": \"airstrike\", \"target\": 47}",
+   "parsed": {
+    "weapon": "airstrike",
+    "target": 47,
+    "plan": "My bazooka lobs keep landing short near the ridge so use the airstrike now on A1 at x 46, aiming at 47 to allow for the minus 6 wind pushing bombs left"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"70 degree lob at B2 with corrected power 72 for the tailwind\", \"weapon\": \"bazooka\", \"angle\": 70, \"power\": 72}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 70,
+    "power": 72,
+    "plan": "70 degree lob at B2 with corrected power 72 for the tailwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"A1 is now at x 47 with 65 hp and the ridge forces a high lob, so use bazooka at angle 125 with a stronger power of 48 since my lower-power high lobs kept falling short\", \"weapon\": \"bazooka\", \"angle\": 125, \"power\": 48}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 125,
+    "power": 48,
+    "plan": "A1 is now at x 47 with 65 hp and the ridge forces a high lob, so use bazooka at angle 125 with a stronger power of 48 since my lower-power high lobs kept falling short"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"65 degree lob at last enemy B3, power 68 for the headwind\", \"weapon\": \"bazooka\", \"angle\": 65, \"power\": 68}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 65,
+    "power": 68,
+    "plan": "65 degree lob at last enemy B3, power 68 for the headwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Only B3 is left and my long lobs keep missing, so teleport next to A1 at x 47 to land at x 49, then use unlimited punches on it next turns\", \"weapon\": \"teleport\", \"target\": 49}",
+   "parsed": {
+    "weapon": "teleport",
+    "target": 49,
+    "plan": "Only B3 is left and my long lobs keep missing, so teleport next to A1 at x 47 to land at x 49, then use unlimited punches on it next turns"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"55 degree shot at B3 at x=49, power 50 to land just past it and spare A1\", \"weapon\": \"bazooka\", \"angle\": 55, \"power\": 50}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 55,
+    "power": 50,
+    "plan": "55 degree shot at B3 at x=49, power 50 to land just past it and spare A1"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"A1 is exactly 2 columns to my left at x 47, so punch left for 15 damage\", \"weapon\": \"punch\", \"dir\": \"left\"}",
+   "parsed": {
+    "weapon": "punch",
+    "dir": "left",
+    "plan": "A1 is exactly 2 columns to my left at x 47, so punch left for 15 damage"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"45 degree bazooka at B3 only 21 columns away, power 35\", \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 35}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 35,
+    "plan": "45 degree bazooka at B3 only 21 columns away, power 35"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"A1 is 9 columns left at x 39, so walk 4 left, jump 4 more left to land at x 40 beside it, then punch left\", \"move\": -4, \"jump\": \"jump-left\", \"weapon\": \"punch\", \"dir\": \"left\"}",
+   "parsed": {
+    "weapon": "punch",
+    "move": -4,
+    "jump": "jump-left",
+    "dir": "left",
+    "plan": "A1 is 9 columns left at x 39, so walk 4 left, jump 4 more left to land at x 40 beside it, then punch left"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Punch B3 right to hurt it and shove it away from weak A1\", \"weapon\": \"punch\", \"dir\": \"right\"}",
+   "parsed": {
+    "weapon": "punch",
+    "dir": "right",
+    "plan": "Punch B3 right to hurt it and shove it away from weak A1"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"A1 is at x 38 with 32 hp, so walk 4 left, jump 4 more left to x 40 which is 2 columns from it, then punch left\", \"move\": -4, \"jump\": \"jump-left\", \"weapon\": \"punch\", \"dir\": \"left\"}",
+   "parsed": {
+    "weapon": "punch",
+    "move": -4,
+    "jump": "jump-left",
+    "dir": "left",
+    "plan": "A1 is at x 38 with 32 hp, so walk 4 left, jump 4 more left to x 40 which is 2 columns from it, then punch left"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"60 degree lob to land just past B3 so the blast shoves it away from weak A1\", \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 42}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 42,
+    "plan": "60 degree lob to land just past B3 so the blast shoves it away from weak A1"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"A1 sits 2 columns left at x 38 with 17 hp, so punch left again without moving\", \"weapon\": \"punch\", \"dir\": \"left\"}",
+   "parsed": {
+    "weapon": "punch",
+    "dir": "left",
+    "plan": "A1 sits 2 columns left at x 38 with 17 hp, so punch left again without moving"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Steep short lob at B3 at x=40, power 25, A1 is likely lost anyway\", \"weapon\": \"bazooka\", \"angle\": 65, \"power\": 25}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 65,
+    "power": 25,
+    "plan": "Steep short lob at B3 at x=40, power 25, A1 is likely lost anyway"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"A1 has 2 hp left and sits 2 columns to my left at x 38, so punch left to finish it\", \"weapon\": \"punch\", \"dir\": \"left\"}",
+   "parsed": {
+    "weapon": "punch",
+    "dir": "left",
+    "plan": "A1 has 2 hp left and sits 2 columns to my left at x 38, so punch left to finish it"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"45 degree bazooka at B3, power 46 allowing for the headwind\", \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 46}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 46,
+    "plan": "45 degree bazooka at B3, power 46 allowing for the headwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"A3 is 14 columns left at x 26 and a ridge near x 36 blocks flat shots, so fire a steep lob at angle 110 with power 24 to clear it, wind is a light tailwind\", \"weapon\": \"bazooka\", \"angle\": 110, \"power\": 24}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 110,
+    "power": 24,
+    "plan": "A3 is 14 columns left at x 26 and a ridge near x 36 blocks flat shots, so fire a steep lob at angle 110 with power 24 to clear it, wind is a light tailwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"50 degree bazooka at B3 15 columns away, power 28\", \"weapon\": \"bazooka\", \"angle\": 50, \"power\": 28}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 50,
+    "power": 28,
+    "plan": "50 degree bazooka at B3 15 columns away, power 28"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"The lob at 110 blew up at my own column so the ground is now low and A3 at x 26 is about 17 columns left, so use a flatter angle 140 with power 30 against a headwind of plus 9\", \"weapon\": \"bazooka\", \"angle\": 140, \"power\": 30}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 140,
+    "power": 30,
+    "plan": "The lob at 110 blew up at my own column so the ground is now low and A3 at x 26 is about 17 columns left, so use a flatter angle 140 with power 30 against a headwind of plus 9"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"45 degree bazooka at B3 30 columns away, power 47 for the headwind\", \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 47}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 47,
+    "plan": "45 degree bazooka at B3 30 columns away, power 47 for the headwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Ranging bazooka shot lobbed uphill at B1\", \"weapon\": \"bazooka\", \"angle\": 65, \"power\": 70}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 65,
+    "power": 70,
+    "plan": "Ranging bazooka shot lobbed uphill at B1"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka left and up at enemy A1 with a moderate power, relying on the leftward wind to carry it\", \"weapon\": \"bazooka\", \"angle\": 140, \"power\": 45}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 140,
+    "power": 45,
+    "plan": "Fire bazooka left and up at enemy A1 with a moderate power, relying on the leftward wind to carry it"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Long lob from A2 toward B1 on the hilltop using the tailwind\", \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 67}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 67,
+    "plan": "Long lob from A2 toward B1 on the hilltop using the tailwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Bazooka left at enemy A1 about 44 columns away, power scaled down from the last shot that overshot by about 40 columns\", \"weapon\": \"bazooka\", \"angle\": 140, \"power\": 34}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 140,
+    "power": 34,
+    "plan": "Bazooka left at enemy A1 about 44 columns away, power scaled down from the last shot that overshot by about 40 columns"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Calibrated high lob from A3 onto B1 at the summit\", \"weapon\": \"bazooka\", \"angle\": 65, \"power\": 71}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 65,
+    "power": 71,
+    "plan": "Calibrated high lob from A3 onto B1 at the summit"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Bazooka left toward enemy A1 about 52 columns away, power between the short shot at 34 and the long shot at 45, allowing for the headwind\", \"weapon\": \"bazooka\", \"angle\": 140, \"power\": 42}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 140,
+    "power": 42,
+    "plan": "Bazooka left toward enemy A1 about 52 columns away, power between the short shot at 34 and the long shot at 45, allowing for the headwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Steep lob from A1 dropping into the crater where B1 sits\", \"weapon\": \"bazooka\", \"angle\": 70, \"power\": 63}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 70,
+    "power": 63,
+    "plan": "Steep lob from A1 dropping into the crater where B1 sits"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Grenade left at enemy A1 about 29 columns away, since grenades ignore the strong rightward wind, with moderate power and a short fuse\", \"weapon\": \"grenade\", \"angle\": 140, \"power\": 35, \"fuse\": 2}",
+   "parsed": {
+    "weapon": "grenade",
+    "angle": 140,
+    "power": 35,
+    "fuse": 2,
+    "plan": "Grenade left at enemy A1 about 29 columns away, since grenades ignore the strong rightward wind, with moderate power and a short fuse"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Wind assisted long lob from A2 over the ridge onto B1 against the wall\", \"weapon\": \"bazooka\", \"angle\": 70, \"power\": 70}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 70,
+    "power": 70,
+    "plan": "Wind assisted long lob from A2 over the ridge onto B1 against the wall"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Grenade left at enemy A1 about 44 columns away, scaling power up from the grenade that landed 21 columns short, since grenades ignore wind\", \"weapon\": \"grenade\", \"angle\": 140, \"power\": 50, \"fuse\": 2}",
+   "parsed": {
+    "weapon": "grenade",
+    "angle": 140,
+    "power": 50,
+    "fuse": 2,
+    "plan": "Grenade left at enemy A1 about 44 columns away, scaling power up from the grenade that landed 21 columns short, since grenades ignore wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob into the headwind so the shell drops steeply behind the ridge onto B1\", \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 73}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 73,
+    "plan": "Lob into the headwind so the shell drops steeply behind the ridge onto B1"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Bazooka left at enemy A1 about 54 columns away with power 43, between the 42 shot that fell short in a headwind and the 45 shot that flew 69 columns with a tailwind\", \"weapon\": \"bazooka\", \"angle\": 140, \"power\": 43}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 140,
+    "power": 43,
+    "plan": "Bazooka left at enemy A1 about 54 columns away with power 43, between the 42 shot that fell short in a headwind and the 45 shot that flew 69 columns with a tailwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Steep lob from A1 in near calm wind to finish B1\", \"weapon\": \"bazooka\", \"angle\": 70, \"power\": 56}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 70,
+    "power": 56,
+    "plan": "Steep lob from A1 in near calm wind to finish B1"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Last grenade left at enemy A1 about 44 columns away, power 73 by linear scaling from the power 50 grenade that landed 30 columns left, since grenades ignore wind\", \"weapon\": \"grenade\", \"angle\": 140, \"power\": 73, \"fuse\": 2}",
+   "parsed": {
+    "weapon": "grenade",
+    "angle": 140,
+    "power": 73,
+    "fuse": 2,
+    "plan": "Last grenade left at enemy A1 about 44 columns away, power 73 by linear scaling from the power 50 grenade that landed 30 columns left, since grenades ignore wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Very long lob from A2 across the hill onto B2\", \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 79}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 79,
+    "plan": "Very long lob from A2 across the hill onto B2"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Airstrike on column 47 to hit enemy A1 at column 46, aiming one column right to allow for the leftward wind pushing the bombs\", \"weapon\": \"airstrike\", \"target\": 47}",
+   "parsed": {
+    "weapon": "airstrike",
+    "target": 47,
+    "plan": "Airstrike on column 47 to hit enemy A1 at column 46, aiming one column right to allow for the leftward wind pushing the bombs"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Step away from the barrel then airstrike B3 so the bombs also trigger the mine beside it\", \"move\": -6, \"weapon\": \"airstrike\", \"target\": 101}",
+   "parsed": {
+    "weapon": "airstrike",
+    "move": -6,
+    "target": 101,
+    "plan": "Step away from the barrel then airstrike B3 so the bombs also trigger the mine beside it"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Cluster lob left at enemy A1 about 45 columns away with power 65, between the grenade at 50 that landed 30 short and the grenade at 73 that flew high, since cluster ignores wind\", \"weapon\": \"cluster\", \"angle\": 140, \"power\": 65, \"fuse\": 2}",
+   "parsed": {
+    "weapon": "cluster",
+    "angle": 140,
+    "power": 65,
+    "fuse": 2,
+    "plan": "Cluster lob left at enemy A1 about 45 columns away with power 65, between the grenade at 50 that landed 30 short and the grenade at 73 that flew high, since cluster ignores wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob over the whole hill into the headwind to finish the weak B3\", \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 74}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 74,
+    "plan": "Lob over the whole hill into the headwind to finish the weak B3"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Walk six columns left to get closer to enemy A1, then fire bazooka left at power 46, a bit above the 45 shot that flew far under a strong tailwind\", \"move\": -6, \"weapon\": \"bazooka\", \"angle\": 140, \"power\": 46}",
+   "parsed": {
+    "weapon": "bazooka",
+    "move": -6,
+    "angle": 140,
+    "power": 46,
+    "plan": "Walk six columns left to get closer to enemy A1, then fire bazooka left at power 46, a bit above the 45 shot that flew far under a strong tailwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Long lob from A2 into a light headwind onto the last enemy B2\", \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 87}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 87,
+    "plan": "Long lob from A2 into a light headwind onto the last enemy B2"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Walk six columns left toward enemy A1, then throw the bouncer left at power 55, since thrown weapons ignore wind and it bounces far\", \"move\": -6, \"weapon\": \"bouncer\", \"angle\": 140, \"power\": 55}",
+   "parsed": {
+    "weapon": "bouncer",
+    "move": -6,
+    "angle": 140,
+    "power": 55,
+    "fuse": 3,
+    "plan": "Walk six columns left toward enemy A1, then throw the bouncer left at power 55, since thrown weapons ignore wind and it bounces far"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Wind is too strong for a bazooka behind the cliff so airburst a timed grenade just past the ridge above B2\", \"weapon\": \"grenade\", \"angle\": 64, \"power\": 73, \"fuse\": 5}",
+   "parsed": {
+    "weapon": "grenade",
+    "angle": 64,
+    "power": 73,
+    "fuse": 5,
+    "plan": "Wind is too strong for a bazooka behind the cliff so airburst a timed grenade just past the ridge above B2"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Teleport to column 49 right next to enemy A1 at column 47, then punch it from close range next turn since shots left keep flying right in this wind\", \"weapon\": \"teleport\", \"target\": 49}",
+   "parsed": {
+    "weapon": "teleport",
+    "target": 49,
+    "plan": "Teleport to column 49 right next to enemy A1 at column 47, then punch it from close range next turn since shots left keep flying right in this wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Back off six columns then send the beetle eight columns right to blow up under B2\", \"move\": -6, \"weapon\": \"beetle\", \"dir\": \"right\", \"timer\": 2}",
+   "parsed": {
+    "weapon": "beetle",
+    "move": -6,
+    "dir": "right",
+    "timer": 2,
+    "plan": "Back off six columns then send the beetle eight columns right to blow up under B2"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Bazooka left at enemy A1 eight columns away with a low power of 30, since I have only 1 HP and any blast nearby will end my worm\", \"weapon\": \"bazooka\", \"angle\": 140, \"power\": 30}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 140,
+    "power": 30,
+    "plan": "Bazooka left at enemy A1 eight columns away with a low power of 30, since I have only 1 HP and any blast nearby will end my worm"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Wind assisted lob from A2 into the pit to finish B2 on one hit point while staying clear of A1\", \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 42}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 42,
+    "plan": "Wind assisted lob from A2 into the pit to finish B2 on one hit point while staying clear of A1"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire a bazooka at enemy B1 at x=72 with a mid angle and moderate power, then correct from the result since wind pushes right.\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 50, \"power\": 50}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 50,
+    "power": 50,
+    "plan": "Fire a bazooka at enemy B1 at x=72 with a mid angle and moderate power, then correct from the result since wind pushes right."
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Ranging bazooka shot downhill at A1 with the wind behind it\", \"weapon\": \"bazooka\", \"angle\": 150, \"power\": 40}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 150,
+    "power": 40,
+    "plan": "Ranging bazooka shot downhill at A1 with the wind behind it"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"My last shot fell short at x=53 so I need roughly double the power to reach enemy B1 at x=72 with worm A2 firing this time at a similar angle.\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 90}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 90,
+    "plan": "My last shot fell short at x=53 so I need roughly double the power to reach enemy B1 at x=72 with worm A2 firing this time at a similar angle."
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob bazooka over the hill at A3 near the barrel at 32 using the left wind\", \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 49}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 49,
+    "plan": "Lob bazooka over the hill at A3 near the barrel at 32 using the left wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"A2 hit B1 for 34 at 90 power and 45 angle so I scale power down for A3 at x=25 to reach B1 at x=69 about 44 columns right, with a little extra for the leftward wind.\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 76}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 76,
+    "plan": "A2 hit B1 for 34 at 90 power and 45 angle so I scale power down for A3 at x=25 to reach B1 at x=69 about 44 columns right, with a little extra for the leftward wind."
+   }
+  },
+  {
+   "reply": "{\"plan\": \"High bazooka lob over the hill at A1 with extra power to beat the headwind\", \"weapon\": \"bazooka\", \"angle\": 125, \"power\": 93}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 125,
+    "power": 93,
+    "plan": "High bazooka lob over the hill at A1 with extra power to beat the headwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"My first shot from A1 hit the hill near x=53 so I use a higher angle of 60 with power 58 to arc over the ridge and reach B1 at x=70 about 24 columns right while the wind now blows slightly left.\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 58}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 58,
+    "plan": "My first shot from A1 hit the hill near x=53 so I use a higher angle of 60 with power 58 to arc over the ridge and reach B1 at x=70 about 24 columns right while the wind now blows slightly left."
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shallow bazooka downhill at A1 into a headwind\", \"weapon\": \"bazooka\", \"angle\": 150, \"power\": 39}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 150,
+    "power": 39,
+    "plan": "Shallow bazooka downhill at A1 into a headwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"B1 is down to 17 HP at x=73 so I repeat the 45 degree shot from A2 at x=6 with slightly less power since the wind now blows harder to the right.\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 88}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 88,
+    "plan": "B1 is down to 17 HP at x=73 so I repeat the 45 degree shot from A2 at x=6 with slightly less power since the wind now blows harder to the right."
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob bazooka over the ridge at A1 against a strong headwind\", \"weapon\": \"bazooka\", \"angle\": 130, \"power\": 66}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 130,
+    "power": 66,
+    "plan": "Lob bazooka over the ridge at A1 against a strong headwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"A2 overshot off the map under strong rightward wind so for A3 at x=25 I aim at B1 at x=73 with 45 degrees and power 82 to cover about 48 columns against the leftward wind.\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 82}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 82,
+    "plan": "A2 overshot off the map under strong rightward wind so for A3 at x=25 I aim at B1 at x=73 with 45 degrees and power 82 to cover about 48 columns against the leftward wind."
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Steep bazooka lob over my teammate and the ridge onto A1 with a tailwind\", \"weapon\": \"bazooka\", \"angle\": 110, \"power\": 58}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 110,
+    "power": 58,
+    "plan": "Steep bazooka lob over my teammate and the ridge onto A1 with a tailwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"A1 is down to 7 HP so I take the shot now while it lives and aim the 60 degree arc at the wounded B1 at x=73 about 32 columns right using a bit more power than the earlier hit.\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 66}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 66,
+    "plan": "A1 is down to 7 HP so I take the shot now while it lives and aim the 60 degree arc at the wounded B1 at x=73 about 32 columns right using a bit more power than the earlier hit."
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Finish A1 with a soft downhill bazooka that lands between it and the barrel\", \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 28}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 28,
+    "plan": "Finish A1 with a soft downhill bazooka that lands between it and the barrel"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"A1 died so I repeat the exact shot that landed on B1 at x=73 from A2 at x=6 at 45 degrees and power 90 since the wind is now only slightly to the right.\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 90}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 90,
+    "plan": "A1 died so I repeat the exact shot that landed on B1 at x=73 from A2 at x=6 at 45 degrees and power 90 since the wind is now only slightly to the right."
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob bazooka over the ridge onto A3 with a tailwind\", \"weapon\": \"bazooka\", \"angle\": 125, \"power\": 54}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 125,
+    "power": 54,
+    "plan": "Lob bazooka over the ridge onto A3 with a tailwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"A2 shot went off the map so for A3 at x=28 I aim at B1 at x=73 at 45 degrees with less power than 76 because the strong rightward wind now adds range.\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 72}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 72,
+    "plan": "A2 shot went off the map so for A3 at x=28 I aim at B1 at x=73 at 45 degrees with less power than 76 because the strong rightward wind now adds range."
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Step back one column for clearance then lob a strong bazooka over the ridge at A3\", \"move\": 1, \"weapon\": \"bazooka\", \"angle\": 115, \"power\": 88}",
+   "parsed": {
+    "weapon": "bazooka",
+    "move": 1,
+    "angle": 115,
+    "power": 88,
+    "plan": "Step back one column for clearance then lob a strong bazooka over the ridge at A3"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"A3 is dead so A2 is my last worm and I aim at B1 at x=73 with 45 degrees and power 86 which is between the power that landed on target and the power that flew off the map with the wind now blowing left.\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 86}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 86,
+    "plan": "A3 is dead so A2 is my last worm and I aim at B1 at x=73 with 45 degrees and power 86 which is between the power that landed on target and the power that flew off the map with the wind now blowing left."
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Long 45 degree bazooka from the hill down onto A2 in its pit\", \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 57}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 57,
+    "plan": "Long 45 degree bazooka from the hill down onto A2 in its pit"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"My last shot at 86 overshot B1 by about 6 columns and A2 is now at x=3 so I drop to power 84 at 45 degrees to finish B1 at x=73 which has 6 HP left.\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 84}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 84,
+    "plan": "My last shot at 86 overshot B1 by about 6 columns and A2 is now at x=3 so I drop to power 84 at 45 degrees to finish B1 at x=73 which has 6 HP left."
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Long lob across the map at A2 by the left wall into a headwind\", \"weapon\": \"bazooka\", \"angle\": 130, \"power\": 82}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 130,
+    "power": 82,
+    "plan": "Long lob across the map at A2 by the left wall into a headwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"B1 is dead and A2 is my only worm with 13 HP so I fire at the enemy B2 at x=93 with 45 degrees and power 77 because the strong rightward wind carries shots far.\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 77}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 77,
+    "plan": "B1 is dead and A2 is my only worm with 13 HP so I fire at the enemy B2 at x=93 with 45 degrees and power 77 because the strong rightward wind carries shots far."
+   }
+  },
+  {
+   "reply": "{\"plan\": \"B3 has no clean bazooka line so call the airstrike left of A2 to allow for wind drift\", \"weapon\": \"airstrike\", \"target\": 1}",
+   "parsed": {
+    "weapon": "airstrike",
+    "target": 1,
+    "plan": "B3 has no clean bazooka line so call the airstrike left of A2 to allow for wind drift"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Probe the enemy B1 at x=72 with a bazooka lobbed up and right, then correct from the result\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 55, \"power\": 55, \"target\": 72}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 55,
+    "power": 55,
+    "plan": "Probe the enemy B1 at x=72 with a bazooka lobbed up and right, then correct from the result"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Ranging shot left at 45 degrees to find the scale\", \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 50}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 50,
+    "plan": "Ranging shot left at 45 degrees to find the scale"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Walk A2 right toward the enemy since it is out of bazooka range, and skip the shot\", \"move\": 6, \"weapon\": \"skip\"}",
+   "parsed": {
+    "weapon": "skip",
+    "move": 6,
+    "plan": "Walk A2 right toward the enemy since it is out of bazooka range, and skip the shot"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Second ranging shot with lower power toward A1\", \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 38}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 38,
+    "plan": "Second ranging shot with lower power toward A1"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob a strong bazooka at 45 degrees toward B1 at x=72 from A3 at x=28, since the last shot fell short\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 80, \"target\": 72}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 80,
+    "plan": "Lob a strong bazooka at 45 degrees toward B1 at x=72 from A3 at x=28, since the last shot fell short"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"High power lob at A1 compensating for headwind\", \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 92}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 92,
+    "plan": "High power lob at A1 compensating for headwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot B1 at x=70 from A1 at x=46 with a 45 degree bazooka at about 60 power, scaled from the last hit\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 60, \"target\": 70}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 60,
+    "plan": "Shoot B1 at x=70 from A1 at x=46 with a 45 degree bazooka at about 60 power, scaled from the last hit"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Medium power lob left at A1 from the high ground\", \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 42}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 42,
+    "plan": "Medium power lob left at A1 from the high ground"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Walk A2 right by 4 to x=17 to stay clear of the mine at x=19 and close in, then skip the shot\", \"move\": 4, \"weapon\": \"skip\"}",
+   "parsed": {
+    "weapon": "skip",
+    "move": 4,
+    "plan": "Walk A2 right by 4 to x=17 to stay clear of the mine at x=19 and close in, then skip the shot"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob at A1 scaled up from B1 shot with extra power for headwind\", \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 62}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 62,
+    "plan": "Lob at A1 scaled up from B1 shot with extra power for headwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Repeat the bazooka at 45 degrees with power 81 from A3 at x=26 toward B1 at x=70, which matched the earlier hit\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 81, \"target\": 70}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 81,
+    "plan": "Repeat the bazooka at 45 degrees with power 81 from A3 at x=26 toward B1 at x=70, which matched the earlier hit"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Steeper high lob over the ledge and cliff at A1\", \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 76}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 76,
+    "plan": "Steeper high lob over the ledge and cliff at A1"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire the bazooka at 45 degrees with power 68 from A1 at x=47 at B1 on the x=70 hill, since the power 60 shot hit the hill side short\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 68, \"target\": 70}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 68,
+    "plan": "Fire the bazooka at 45 degrees with power 68 from A1 at x=47 at B1 on the x=70 hill, since the power 60 shot hit the hill side short"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Slightly less power than the earlier B1 shot since wind now helps\", \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 38}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 38,
+    "plan": "Slightly less power than the earlier B1 shot since wind now helps"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"The mine at x=19 is gone so walk A2 right 6 toward the enemy, then skip the shot\", \"move\": 6, \"weapon\": \"skip\"}",
+   "parsed": {
+    "weapon": "skip",
+    "move": 6,
+    "plan": "The mine at x=19 is gone so walk A2 right 6 toward the enemy, then skip the shot"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Reduced power for tailwind, aiming near A1\", \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 50}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 50,
+    "plan": "Reduced power for tailwind, aiming near A1"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Bazooka at 45 degrees power 78 from A3 at x=27 toward B1 at x=70, a touch less than the 80 that hit B1 earlier because the wind now blows right\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 78, \"target\": 70}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 78,
+    "plan": "Bazooka at 45 degrees power 78 from A3 at x=27 toward B1 at x=70, a touch less than the 80 that hit B1 earlier because the wind now blows right"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Higher arc to clear the wall near x=80 and reach A1\", \"weapon\": \"bazooka\", \"angle\": 125, \"power\": 72}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 125,
+    "power": 72,
+    "plan": "Higher arc to clear the wall near x=80 and reach A1"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob A1 at x=45 with a high 70 degree bazooka at power 84 so it clears the slope on its right and lands on B1 at x=72\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 70, \"power\": 84, \"target\": 72}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 70,
+    "power": 84,
+    "plan": "Lob A1 at x=45 with a high 70 degree bazooka at power 84 so it clears the slope on its right and lands on B1 at x=72"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lower power lob at A1 since wind is nearly calm\", \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 32}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 32,
+    "plan": "Lower power lob at A1 since wind is nearly calm"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire A2 from x=21 at B1 on x=72 with a 45 degree bazooka at power 87, scaled up from the 80 shot that reached about 44 columns\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 87, \"target\": 72}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 87,
+    "plan": "Fire A2 from x=21 at B1 on x=72 with a 45 degree bazooka at power 87, scaled up from the 80 shot that reached about 44 columns"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Steep 70 degree lob to clear the wall and land near A1\", \"weapon\": \"bazooka\", \"angle\": 110, \"power\": 76}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 110,
+    "power": 76,
+    "plan": "Steep 70 degree lob to clear the wall and land near A1"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Finish B1 at x=70 with 6 HP left by a 45 degree bazooka at power 80 from A3 at x=27, a little more than the 78 that landed at 68\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 80, \"target\": 70}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 80,
+    "plan": "Finish B1 at x=70 with 6 HP left by a 45 degree bazooka at power 80 from A3 at x=27, a little more than the 78 that landed at 68"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Repeat the 55 degree lob that reached x=31 with slightly less power against stronger headwind\", \"weapon\": \"bazooka\", \"angle\": 125, \"power\": 70}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 125,
+    "power": 70,
+    "plan": "Repeat the 55 degree lob that reached x=31 with slightly less power against stronger headwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot B2 at x=94 from A1 at x=45 with a 45 degree bazooka at power 86, since the slope under A1 is lower now and the 87 shot reached about 52 columns\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 86, \"target\": 94}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 86,
+    "plan": "Shoot B2 at x=94 from A1 at x=45 with a 45 degree bazooka at power 86, since the slope under A1 is lower now and the 87 shot reached about 52 columns"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"55 degree lob toward A3 with power trimmed for the calmer wind\", \"weapon\": \"bazooka\", \"angle\": 125, \"power\": 66}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 125,
+    "power": 66,
+    "plan": "55 degree lob toward A3 with power trimmed for the calmer wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Step A2 right 5 to x=26 where the ground drops away so a 45 degree shot clears its own slope, then fire at B2 on x=94 at full power 100\", \"move\": 5, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 100, \"target\": 94}",
+   "parsed": {
+    "weapon": "bazooka",
+    "move": 5,
+    "angle": 45,
+    "power": 100,
+    "plan": "Step A2 right 5 to x=26 where the ground drops away so a 45 degree shot clears its own slope, then fire at B2 on x=94 at full power 100"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Repeat the p72 55 degree lob with more power for a stronger headwind to hit both A2 and A3\", \"weapon\": \"bazooka\", \"angle\": 125, \"power\": 76}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 125,
+    "power": 76,
+    "plan": "Repeat the p72 55 degree lob with more power for a stronger headwind to hit both A2 and A3"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot B2 at x=94 from A3 at x=30 with a 45 degree bazooka at power 93, a bit under the full power 100 that flew off the map\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 93, \"target\": 94}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 93,
+    "plan": "Shoot B2 at x=94 from A3 at x=30 with a 45 degree bazooka at power 93, a bit under the full power 100 that flew off the map"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Same 55 degree lob scaled down for weaker headwind and 5 columns closer start\", \"weapon\": \"bazooka\", \"angle\": 125, \"power\": 68}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 125,
+    "power": 68,
+    "plan": "Same 55 degree lob scaled down for weaker headwind and 5 columns closer start"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"A3 cannot reach the enemy across the water and 45 degree high shots leave the map, so teleport it onto the high ground at x=62 to get in range next turn\", \"move\": 0, \"weapon\": \"teleport\", \"target\": 62}",
+   "parsed": {
+    "weapon": "teleport",
+    "target": 62,
+    "plan": "A3 cannot reach the enemy across the water and 45 degree high shots leave the map, so teleport it onto the high ground at x=62 to get in range next turn"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Steep 70 degree lob over the plateau onto A3 at x=62 with a little tailwind\", \"weapon\": \"bazooka\", \"angle\": 110, \"power\": 60}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 110,
+    "power": 60,
+    "plan": "Steep 70 degree lob over the plateau onto A3 at x=62 with a little tailwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot B2 at x=94 from A3 on the high ground at x=62 with a 45 degree bazooka at power 68, scaled from the 87 shot that flew about 52 columns\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 68, \"target\": 94}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 68,
+    "plan": "Shoot B2 at x=94 from A3 on the high ground at x=62 with a 45 degree bazooka at power 68, scaled from the 87 shot that flew about 52 columns"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"65 degree lob at A3 with extra power to fight the strong headwind\", \"weapon\": \"bazooka\", \"angle\": 115, \"power\": 58}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 115,
+    "power": 58,
+    "plan": "65 degree lob at A3 with extra power to fight the strong headwind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"A3 hit the ground right beside itself at 45 degrees, so fire a higher 60 degree bazooka at power 76 toward B2 at x=94 to clear the lip and keep the wind in mind\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 76, \"target\": 94}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 76,
+    "plan": "A3 hit the ground right beside itself at 45 degrees, so fire a higher 60 degree bazooka at power 76 toward B2 at x=94 to clear the lip and keep the wind in mind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Same 70 degree lob as before scaled down in power to land on A3\", \"weapon\": \"bazooka\", \"angle\": 110, \"power\": 52}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 110,
+    "power": 52,
+    "plan": "Same 70 degree lob as before scaled down in power to land on A3"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"The 60 degree shot at 76 flew about 47 columns, so drop to power 64 at 60 degrees from A3 at x=60 to land near B2 at x=94\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 64, \"target\": 94}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 64,
+    "plan": "The 60 degree shot at 76 flew about 47 columns, so drop to power 64 at 60 degrees from A3 at x=60 to land near B2 at x=94"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"70 degree lob with power scaled from the last short shot, calm wind\", \"weapon\": \"bazooka\", \"angle\": 110, \"power\": 57}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 110,
+    "power": 57,
+    "plan": "70 degree lob with power scaled from the last short shot, calm wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Probe with a bazooka shot leftward toward the enemy cluster and read the landing to correct\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 150, \"power\": 50}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 150,
+    "power": 50,
+    "plan": "Probe with a bazooka shot leftward toward the enemy cluster and read the landing to correct"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot bazooka left at a stronger power since the probe fell short and aim at the enemy cluster near x=40\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 150, \"power\": 68}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 150,
+    "power": 68,
+    "plan": "Shoot bazooka left at a stronger power since the probe fell short and aim at the enemy cluster near x=40"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire a bazooka leftward from A3 with moderate power to reach the enemy at x=40 against the rightward wind\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 150, \"power\": 55}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 150,
+    "power": 55,
+    "plan": "Fire a bazooka leftward from A3 with moderate power to reach the enemy at x=40 against the rightward wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot bazooka left from A1 with slightly less power than the first probe because that probe landed right of the enemy at x=40\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 150, \"power\": 46}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 150,
+    "power": 46,
+    "plan": "Shoot bazooka left from A1 with slightly less power than the first probe because that probe landed right of the enemy at x=40"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Use a 135 degree bazooka angle which gives the longest range to the left, with power chosen to reach x=40 from x=107\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 66}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 66,
+    "plan": "Use a 135 degree bazooka angle which gives the longest range to the left, with power chosen to reach x=40 from x=107"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A3 at 135 degrees with power scaled from the last shot range to reach the enemy at x=39\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 54}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 54,
+    "plan": "Fire bazooka from A3 at 135 degrees with power scaled from the last shot range to reach the enemy at x=39"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A2 at 135 degrees with more power to cover the 66 columns to the wounded enemy at x=41 now that the wind blows left\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 67}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 67,
+    "plan": "Fire bazooka from A2 at 135 degrees with more power to cover the 66 columns to the wounded enemy at x=41 now that the wind blows left"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A3 at 135 degrees with slightly less power than last time to reach the enemy at x=41 against the rightward wind\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 52}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 52,
+    "plan": "Fire bazooka from A3 at 135 degrees with slightly less power than last time to reach the enemy at x=41 against the rightward wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A2 at 135 degrees with less power than the last long shot because the wind now helps leftward and the enemy at x=39 is closer\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 63}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 63,
+    "plan": "Fire bazooka from A2 at 135 degrees with less power than the last long shot because the wind now helps leftward and the enemy at x=39 is closer"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A3 at 135 degrees with a little more power than last time to cover the stronger rightward wind and reach x=39\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 55}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 55,
+    "plan": "Fire bazooka from A3 at 135 degrees with a little more power than last time to cover the stronger rightward wind and reach x=39"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Finish the enemy at x=37 with 4 HP using a bazooka at 135 degrees with power slightly below the last long shot\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 61}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 61,
+    "plan": "Finish the enemy at x=37 with 4 HP using a bazooka at 135 degrees with power slightly below the last long shot"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot bazooka from A3 at 135 degrees with more power to reach the enemy at x=29 against the rightward wind\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 60}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 60,
+    "plan": "Shoot bazooka from A3 at 135 degrees with more power to reach the enemy at x=29 against the rightward wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A2 at 135 degrees with high power to reach the last enemy at x=7 now that the wind blows left\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 80}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 80,
+    "plan": "Fire bazooka from A2 at 135 degrees with high power to reach the last enemy at x=7 now that the wind blows left"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A3 at 135 degrees with power scaled down from the overshoot so the shot lands near the last enemy at x=7\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 64}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 64,
+    "plan": "Fire bazooka from A3 at 135 degrees with power scaled down from the overshoot so the shot lands near the last enemy at x=7"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A2 at 135 degrees with power a little below the overshoot to reach the enemy at x=7 against the new rightward wind\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 74}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 74,
+    "plan": "Fire bazooka from A2 at 135 degrees with power a little below the overshoot to reach the enemy at x=7 against the new rightward wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A3 at 135 degrees with power scaled from the A2 shot so the range covers the 69 columns to the last enemy at x=7\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 70}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 70,
+    "plan": "Fire bazooka from A3 at 135 degrees with power scaled from the A2 shot so the range covers the 69 columns to the last enemy at x=7"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A2 at 135 degrees with the power that just overshot in the stronger left wind, now that the wind is weaker, to cover 100 columns to x=7\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 80}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 80,
+    "plan": "Fire bazooka from A2 at 135 degrees with the power that just overshot in the stronger left wind, now that the wind is weaker, to cover 100 columns to x=7"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A3 at 135 degrees with more power than the last shot which fell 6 columns short of the enemy at x=7\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 73}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 73,
+    "plan": "Fire bazooka from A3 at 135 degrees with more power than the last shot which fell 6 columns short of the enemy at x=7"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A2 at 135 degrees with power between the 74 that fell short and the 80 that overshot to reach x=7\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 77}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 77,
+    "plan": "Fire bazooka from A2 at 135 degrees with power between the 74 that fell short and the 80 that overshot to reach x=7"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A3 at 135 degrees with power a bit under the overshoot now that the strong left wind helps reach x=6\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 66}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 66,
+    "plan": "Fire bazooka from A3 at 135 degrees with power a bit under the overshoot now that the strong left wind helps reach x=6"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A2 at 135 degrees with slightly more power than the 77 shot that landed at x=9 because the wind is now calm and the target is at x=6\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 80}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 80,
+    "plan": "Fire bazooka from A2 at 135 degrees with slightly more power than the 77 shot that landed at x=9 because the wind is now calm and the target is at x=6"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A3 at 135 degrees with more power to cover the 71 columns to x=5 against the strong rightward wind\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 76}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 76,
+    "plan": "Fire bazooka from A3 at 135 degrees with more power to cover the 71 columns to x=5 against the strong rightward wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A2 at 135 degrees with a bit more power than the 80 shot that landed 3 columns right of the enemy at x=5\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 82}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 82,
+    "plan": "Fire bazooka from A2 at 135 degrees with a bit more power than the 80 shot that landed 3 columns right of the enemy at x=5"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire bazooka from A3 at 135 degrees with slightly less power than the 76 shot now that the wind has turned left and the target is at x=7\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 74}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 74,
+    "plan": "Fire bazooka from A3 at 135 degrees with slightly less power than the 76 shot now that the wind has turned left and the target is at x=7"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Probe a short bazooka shot at 135 degrees toward the enemy B2 in the valley at x=39 and correct from the landing\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 30}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 30,
+    "plan": "Probe a short bazooka shot at 135 degrees toward the enemy B2 in the valley at x=39 and correct from the landing"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a bazooka from A2 at 135 degrees with power scaled from the probe to reach the enemy at x=40\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 60}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 60,
+    "plan": "Shoot a bazooka from A2 at 135 degrees with power scaled from the probe to reach the enemy at x=40"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot right from A3 at 60 degrees with a moderate power at the wounded enemy B2 in the valley at x=41 with the wind helping\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 32}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 32,
+    "plan": "Shoot right from A3 at 60 degrees with a moderate power at the wounded enemy B2 in the valley at x=41 with the wind helping"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a bazooka from A2 at 135 degrees with power slightly under the last shot to reach the wounded enemy B2 at x=41 with wind now blowing left\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 57}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 57,
+    "plan": "Shoot a bazooka from A2 at 135 degrees with power slightly under the last shot to reach the wounded enemy B2 at x=41 with wind now blowing left"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a short bazooka at 135 degrees from A3 at the enemy B1 at x=17 with light power against the rightward wind\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 28}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 28,
+    "plan": "Shoot a short bazooka at 135 degrees from A3 at the enemy B1 at x=17 with light power against the rightward wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot bazooka from A2 at 135 degrees with power between the two earlier shots that bracket the enemy B2 at x=41 with the wind now light and rightward\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 58}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 58,
+    "plan": "Shoot bazooka from A2 at 135 degrees with power between the two earlier shots that bracket the enemy B2 at x=41 with the wind now light and rightward"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a light bazooka from A3 at 60 degrees to the right at the enemy B2 about 11 columns away\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 18}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 18,
+    "plan": "Shoot a light bazooka from A3 at 60 degrees to the right at the enemy B2 about 11 columns away"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a long bazooka from A2 at 120 degrees to the left with strong power toward the enemy B1 at x=17 helped by the leftward wind\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 68}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 68,
+    "plan": "Shoot a long bazooka from A2 at 120 degrees to the left with strong power toward the enemy B1 at x=17 helped by the leftward wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob a bazooka from A3 at a steep 150 degrees to clear the ridge and hit the enemy B1 at x=17 thirteen columns left\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 150, \"power\": 30}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 150,
+    "power": 30,
+    "plan": "Lob a bazooka from A3 at a steep 150 degrees to clear the ridge and hit the enemy B1 at x=17 thirteen columns left"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Repeat the long 120 degree bazooka from A2 with a bit more power to cover the extra columns to the enemy B1 at x=17\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 71}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 71,
+    "plan": "Repeat the long 120 degree bazooka from A2 with a bit more power to cover the extra columns to the enemy B1 at x=17"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire the same long 120 degree bazooka from A2 with power a touch under the last shot to land on the wounded enemy B1 at x=20\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 70}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 70,
+    "plan": "Fire the same long 120 degree bazooka from A2 with power a touch under the last shot to land on the wounded enemy B1 at x=20"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a long 120 degree bazooka from A2 with more power to cover the 93 columns to the last enemy B3 at x=8 against the light rightward wind\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 79}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 79,
+    "plan": "Shoot a long 120 degree bazooka from A2 with more power to cover the 93 columns to the last enemy B3 at x=8 against the light rightward wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a 120 degree bazooka from A2 with much more power since the last long shot fell 21 columns short of the enemy B3 at x=8\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 90}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 90,
+    "plan": "Shoot a 120 degree bazooka from A2 with much more power since the last long shot fell 21 columns short of the enemy B3 at x=8"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a 120 degree bazooka from A2 with a bit more power than the last shot that landed 9 columns short of the enemy B3 at x=8 now that the wind is calm\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 95}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 95,
+    "plan": "Shoot a 120 degree bazooka from A2 with a bit more power than the last shot that landed 9 columns short of the enemy B3 at x=8 now that the wind is calm"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a 120 degree bazooka from A2 with power between the 90 that fell 9 short and the 95 that flew off the map\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 93}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 93,
+    "plan": "Shoot a 120 degree bazooka from A2 with power between the 90 that fell 9 short and the 95 that flew off the map"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a 120 degree bazooka from A2 with power a little under 90 now that the leftward wind helps carry the shot toward x=8\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 89}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 89,
+    "plan": "Shoot a 120 degree bazooka from A2 with power a little under 90 now that the leftward wind helps carry the shot toward x=8"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Switch to a 135 degree bazooka from A2 whose range is steadier, with power a little under the 82 shot that landed near x=4 to reach the enemy at x=8\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 81}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 81,
+    "plan": "Switch to a 135 degree bazooka from A2 whose range is steadier, with power a little under the 82 shot that landed near x=4 to reach the enemy at x=8"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Repeat the 135 degree bazooka from A2 at the same power since the wind is now slightly leftward and the enemy B3 is at x=8\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 81}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 81,
+    "plan": "Repeat the 135 degree bazooka from A2 at the same power since the wind is now slightly leftward and the enemy B3 is at x=8"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lower the 135 degree bazooka power from A2 because the stronger leftward wind now carries the shot farther toward the enemy at x=8\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 77}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 77,
+    "plan": "Lower the 135 degree bazooka power from A2 because the stronger leftward wind now carries the shot farther toward the enemy at x=8"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire the 135 degree bazooka from A2 with power a bit above the 81 shot that landed near x=10 now that the wind blows right again\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 82}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 82,
+    "plan": "Fire the 135 degree bazooka from A2 with power a bit above the 81 shot that landed near x=10 now that the wind blows right again"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire the 135 degree bazooka from A2 with a touch less power than the 82 shot that just hit the enemy at x=8 to land on the wounded B3 now at x=11\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 80}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 80,
+    "plan": "Fire the 135 degree bazooka from A2 with a touch less power than the 82 shot that just hit the enemy at x=8 to land on the wounded B3 now at x=11"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire the 135 degree bazooka from A2 with less power than the 80 shot that overshot to x=3 so it lands on the enemy at x=11\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 77}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 77,
+    "plan": "Fire the 135 degree bazooka from A2 with less power than the 80 shot that overshot to x=3 so it lands on the enemy at x=11"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire the 135 degree bazooka from A2 with lower power since the shots at 77 and 80 overshot to x=3 and the wind now blows harder left\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 73}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 73,
+    "plan": "Fire the 135 degree bazooka from A2 with lower power since the shots at 77 and 80 overshot to x=3 and the wind now blows harder left"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Take a last bazooka shot at 135 degrees from A2 with power between the 73 that flew off and the 77 that landed near x=3\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 75}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 75,
+    "plan": "Take a last bazooka shot at 135 degrees from A2 with power between the 73 that flew off and the 77 that landed near x=3"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Probe a bazooka at 135 degrees from A1 toward the enemy B1 at x=45 with medium power and correct from the landing\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 52}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 52,
+    "plan": "Probe a bazooka at 135 degrees from A1 toward the enemy B1 at x=45 with medium power and correct from the landing"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a bazooka from A2 at 135 degrees with power scaled from the probe to reach the enemy B1 at x=43 with the leftward wind helping\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 40}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 40,
+    "plan": "Shoot a bazooka from A2 at 135 degrees with power scaled from the probe to reach the enemy B1 at x=43 with the leftward wind helping"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a short bazooka from A3 at 45 degrees to the right at the close enemy B3 at x=113\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 19}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 19,
+    "plan": "Shoot a short bazooka from A3 at 45 degrees to the right at the close enemy B3 at x=113"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a bazooka from A1 at 135 degrees with power a bit more than the probe to cover the 39 columns to the enemy B1 at x=45\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 53}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 53,
+    "plan": "Shoot a bazooka from A1 at 135 degrees with power a bit more than the probe to cover the 39 columns to the enemy B1 at x=45"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a bazooka from A2 at 135 degrees with slightly less power than the last shot at x=41 to hit the enemy B1 at x=45\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 39}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 39,
+    "plan": "Shoot a bazooka from A2 at 135 degrees with slightly less power than the last shot at x=41 to hit the enemy B1 at x=45"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a bazooka from A3 at 45 degrees with more power than the last short shot to reach the enemy B3 at x=113 with the rightward wind helping\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 28}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 28,
+    "plan": "Shoot a bazooka from A3 at 45 degrees with more power than the last short shot to reach the enemy B3 at x=113 with the rightward wind helping"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a bazooka from A1 at 135 degrees with a little less power than the 53 shot that overshot to x=38 so it lands on the enemy B1 at x=45 against the wind\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 49}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 49,
+    "plan": "Shoot a bazooka from A1 at 135 degrees with a little less power than the 53 shot that overshot to x=38 so it lands on the enemy B1 at x=45 against the wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Shoot a bazooka from A2 at 135 degrees with moderate power to reach the wounded enemy B1 at x=48 against the rightward wind\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 32}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 32,
+    "plan": "Shoot a bazooka from A2 at 135 degrees with moderate power to reach the wounded enemy B1 at x=48 against the rightward wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Repeat the 135 degree bazooka from A2 with more power since the 32 shot landed at x=56 short of the wounded enemy B1 at x=48\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 135, \"power\": 40}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 135,
+    "power": 40,
+    "plan": "Repeat the 135 degree bazooka from A2 with more power since the 32 shot landed at x=56 short of the wounded enemy B1 at x=48"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob a bazooka from A1 at a steeper 150 degrees so it clears the ridge near x=72 and lands on the wounded enemy B1 at x=48\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 150, \"power\": 48}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 150,
+    "power": 48,
+    "plan": "Lob a bazooka from A1 at a steeper 150 degrees so it clears the ridge near x=72 and lands on the wounded enemy B1 at x=48"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire a bazooka from A2 at 145 degrees with moderate power so the arc clears the rising ground left of x=67 and lands near the wounded enemy B1 at x=48\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 145, \"power\": 45}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 145,
+    "power": 45,
+    "plan": "Fire a bazooka from A2 at 145 degrees with moderate power so the arc clears the rising ground left of x=67 and lands near the wounded enemy B1 at x=48"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob a light bazooka from A3 at 60 degrees so it clears the small bump at x=99 and hits the enemy B3 at x=113\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 22}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 22,
+    "plan": "Lob a light bazooka from A3 at 60 degrees so it clears the small bump at x=99 and hits the enemy B3 at x=113"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob a bazooka from A1 at 60 degrees to the right with power scaled from the last lob to reach the enemy B3 at x=113\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 32}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 32,
+    "plan": "Lob a bazooka from A1 at 60 degrees to the right with power scaled from the last lob to reach the enemy B3 at x=113"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob a bazooka from A2 at a high 120 degree arc so it clears the low ground beside it and lands on the wounded enemy B1 at x=48\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 36}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 36,
+    "plan": "Lob a bazooka from A2 at a high 120 degree arc so it clears the low ground beside it and lands on the wounded enemy B1 at x=48"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob a bazooka from A3 at 60 degrees with more power than the last lob that landed 3 columns short of the enemy B3 at x=113, allowing for the leftward wind\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 27}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 27,
+    "plan": "Lob a bazooka from A3 at 60 degrees with more power than the last lob that landed 3 columns short of the enemy B3 at x=113, allowing for the leftward wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire a 120 degree bazooka from A1 with more power than the A2 arc so it clears the low ground at x=60 to 80 and lands on the wounded enemy B1 at x=48\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 53}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 53,
+    "plan": "Fire a 120 degree bazooka from A1 with more power than the A2 arc so it clears the low ground at x=60 to 80 and lands on the wounded enemy B1 at x=48"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob a bazooka from A2 at 60 degrees to the right with power scaled from the A3 lob to reach the enemy B3 at x=113 with the low ground in between\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 60, \"power\": 31}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 31,
+    "plan": "Lob a bazooka from A2 at 60 degrees to the right with power scaled from the A3 lob to reach the enemy B3 at x=113 with the low ground in between"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Lob a bazooka from A3 at a steeper 70 degrees with moderate power so the shot clears the low ground at x=97 to 100 and lands on the enemy B3 at x=112\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 70, \"power\": 24}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 70,
+    "power": 24,
+    "plan": "Lob a bazooka from A3 at a steeper 70 degrees with moderate power so the shot clears the low ground at x=97 to 100 and lands on the enemy B3 at x=112"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire a bazooka from A2 at 45 degrees to the right with much more power since the 31 lob fell short, aiming at the enemy B3 at x=112\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 45, \"power\": 50}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 50,
+    "plan": "Fire a bazooka from A2 at 45 degrees to the right with much more power since the 31 lob fell short, aiming at the enemy B3 at x=112"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire a much higher lob from A3 at 75 degrees with bigger power so the shot arcs over the pit at x=100 and reaches the enemy B3 at x=112\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 75, \"power\": 40}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 75,
+    "power": 40,
+    "plan": "Fire a much higher lob from A3 at 75 degrees with bigger power so the shot arcs over the pit at x=100 and reaches the enemy B3 at x=112"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire a high 120 degree bazooka from A2 leftward with strong power at the enemy B2 at x=8 helped by the leftward wind\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 68}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 68,
+    "plan": "Fire a high 120 degree bazooka from A2 leftward with strong power at the enemy B2 at x=8 helped by the leftward wind"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Repeat the 120 degree bazooka from A2 with a bit less power since the last shot flew 8 columns past the enemy B2 at x=8 and the wind now blows harder left\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 62}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 62,
+    "plan": "Repeat the 120 degree bazooka from A2 with a bit less power since the last shot flew 8 columns past the enemy B2 at x=8 and the wind now blows harder left"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire the 120 degree bazooka from A2 with slightly less power than the last shot that landed at x=6, to land on the enemy B2 now at x=10\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 60}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 60,
+    "plan": "Fire the 120 degree bazooka from A2 with slightly less power than the last shot that landed at x=6, to land on the enemy B2 now at x=10"
+   }
+  },
+  {
+   "reply": "{\"plan\": \"Fire a final 120 degree bazooka from A2 with more power since the last shot fell short at x=17 and the wind now blows right\", \"move\": 0, \"weapon\": \"bazooka\", \"angle\": 120, \"power\": 66}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 120,
+    "power": 66,
+    "plan": "Fire a final 120 degree bazooka from A2 with more power since the last shot fell short at x=17 and the wind now blows right"
+   }
+  },
+  {
+   "reply": "{\"weapon\": \"bazooka\", \"angle\": 60, \"power\": 70}",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 60,
+    "power": 70
+   }
+  },
+  {
+   "reply": "I think... {\"weapon\":\"skip\"}",
+   "parsed": {
+    "weapon": "skip"
+   }
+  },
+  {
+   "reply": "{\"plan\":\"x\",\"weapon\":\"grenade\",\"angle\":40,\"power\":50,\"fuse\":3}\n",
+   "parsed": {
+    "weapon": "grenade",
+    "angle": 40,
+    "power": 50,
+    "fuse": 3,
+    "plan": "x"
+   }
+  },
+  {
+   "reply": "no json",
+   "parsed": {
+    "weapon": "skip",
+    "invalid": "no JSON object in the answer"
+   }
+  },
+  {
+   "reply": "{\"weapon\": \"bazooka\", \"angle\": 60,",
+   "parsed": {
+    "weapon": "skip",
+    "invalid": "no JSON object in the answer"
+   }
+  },
+  {
+   "reply": "```json\n{\"weapon\":\"bazooka\",\"angle\":45,\"power\":60}\n```",
+   "parsed": {
+    "weapon": "bazooka",
+    "angle": 45,
+    "power": 60
+   }
+  },
+  {
+   "reply": "{\"weapon\":\"bazooka\",\"angle\":45,\"power\":60} {\"note\":1}",
+   "parsed": {
+    "weapon": "skip",
+    "invalid": "unknown weapon None"
+   }
+  }
+ ]
+}

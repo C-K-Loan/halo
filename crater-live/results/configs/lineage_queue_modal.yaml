@@ -1,0 +1,79 @@
+# (the author, 2026-12-12): QUESTION BRANCH DROPPED. No T6, T6_gate, T8, no T6/T8 eval stages, no release waits. LINEAGE = T2 SFT -> T2_gate -> T4 self-play (100 updates) + upload + copy-off; evaluation for T2 and T4 only. T6/T8 configs stay on disk, unused.
+# THIS QUEUE = TRAINING CHAIN ONLY (train stages + the REAL validity gates + non-failing upload/copy-off side stages). Evaluation is a SEPARATE queue (lineage_queue_eval_modal.yaml, second local runner): a failing evaluation can never stop this chain.
+# the Modal variant of lineage_queue.yaml T2 -> T2_gate -> T4 only; T2_qa_calib moved to the eval queue so it never delays T4). Same stages/needs/gates; each stage cmd is ONE non-detached `modal run` (the client blocks, exit code propagates).
+# Run: python3 tools/queue_runner.py run --config results/configs/lineage_queue_modal.yaml --workdir W --gpus 2 --min-free-gb 0   (queue disk check is local; AUTHORISED/STOP/usd_cap local). NOTHING RUN.
+# A gate stage passes on exit 0 (rented_eval.sh inside the container carries PASS/FAIL in its exit code); there is no local verdict_file, the verdict lives on the Volume (W/stages/<gate>/eval).
+run_id: lineage1
+lineage: crater1-modal
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+noise_band: {kind: transfer_twice_games_once, models: [T2, T4], transfer_seeds: [20261217, 20261218], base_transfer_seeds: [20261206, 20261216], default_transfer_seed: 20261206, games: once_per_opponent_original_seeds, game_opponents: [bot, previous_stage, teacher_manual], report: pair_report_mean_of_two_seeds}   # seeds live in results/configs/seeds.yaml (preflight checks)
+notify_cmd: "echo NOTIFY {message}"
+stages:
+
+  - name: T2_sft
+    kind: train
+    gpus: 1
+    est_hours: 1.8
+    max_attempts: 2
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+  - name: T2_gate
+    kind: gate
+    max_attempts: 1             # a failed validity check HARD-STOPS the chain (STOP + STOP_REPORT.md, waits for the author; no fallback, no extra pass, no retry)
+    gpus: 1
+    est_hours: 0.25
+    needs: [T2_sft]
+    cmd: "modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+  - name: T4_selfplay
+    kind: train
+    gpus: 2
+    est_hours: 8.0
+    max_attempts: 3             # (review S7): a preemption / client drop resumes from the rolling full state; third failure stops and waits for the author
+    needs: [T2_gate]
+    manual: true                # starts ONLY after the real T2 gate PASS AND the T4 mini PASS: release with tools/release_stage.py --workdir W --stage T4_selfplay --max-hours 12.5, then re-run the same queue command
+    release_note: "T4 mini smoke PASS + real T2 gate PASS + Modal caps confirmed (function timeouts, in-container ledger, modal app stop path)"
+    cmd: "modal run --detach {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"   # --detach: a client death (host freeze) does not kill the container; caps live in Modal (function timeout) and in the container (ledger)
+  # --- (the author: dump models/checkpoints on HF, evaluate locally or on Modal): after each train stage the final weights + the weights-only curve checkpoints go to Hugging Face (tools/hf_upload.py: private repo
+  # crater-t2-sft / -t4-selfplay / -t6-qa / -t8-selfplay under $CRATER_HF_OWNER or the token's user, verify sizes + sha256 BEFORE any prune; --prune no: nothing is deleted by this queue; NO optimizer state ever).
+  # ASYNC: no later stage `needs` an upload, so it runs while the next stage trains; it reads only DONE stages. These steps ALWAYS exit 0 (a failed upload prints the warning into {workdir}/UPLOAD_WARNINGS.md: 'weights only on the Volume').
+  # copy-off: small artifacts (logs, json, STOP reports, configs, provenance) -> COPYOFF.tar.gz + sha256 manifest on the Volume; pull to the private host with tools/pull_results.sh RUN_ID STAGES (PULLED_OK = finished).
+  - name: T2_sft_upload
+    kind: upload
+    gpus: 0                      # CPU-only Modal function, runs beside the next stage. (queue_runner bills it as 1 GPU while it runs: a small conservative over-count of the USD estimate)
+    est_hours: 0.3
+    max_attempts: 1
+    needs: [T2_sft]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::upload_weights --stage T2_sft --prune no --owner "${{CRATER_HF_OWNER:-}}" ) || {{ echo "WARNING: T2_sft_upload failed: weights/results of T2_sft only on the Volume (HF upload or copy-off not verified)" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true
+  - name: T4_selfplay_upload
+    kind: upload
+    gpus: 0                      # CPU-only Modal function, runs beside the next stage. (queue_runner bills it as 1 GPU while it runs: a small conservative over-count of the USD estimate)
+    est_hours: 0.3
+    max_attempts: 1
+    needs: [T4_selfplay]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::upload_weights --stage T4_selfplay --prune no --owner "${{CRATER_HF_OWNER:-}}" ) || {{ echo "WARNING: T4_selfplay_upload failed: weights/results of T4_selfplay only on the Volume (HF upload or copy-off not verified)" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true
+  - name: T2_sft_copyoff
+    kind: copyoff
+    gpus: 0                      # CPU-only Modal function, runs beside the next stage. (queue_runner bills it as 1 GPU while it runs: a small conservative over-count of the USD estimate)
+    est_hours: 0.05
+    max_attempts: 1
+    needs: [T2_sft]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T2_sft ) || {{ echo "WARNING: T2_sft_copyoff failed: weights/results of T2_sft only on the Volume (HF upload or copy-off not verified)" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true
+  - name: T2_gate_copyoff
+    kind: copyoff
+    gpus: 0                      # CPU-only Modal function, runs beside the next stage. (queue_runner bills it as 1 GPU while it runs: a small conservative over-count of the USD estimate)
+    est_hours: 0.05
+    max_attempts: 1
+    needs: [T2_gate]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T2_gate ) || {{ echo "WARNING: T2_gate_copyoff failed: weights/results of T2_gate only on the Volume (HF upload or copy-off not verified)" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true
+  - name: T4_selfplay_copyoff
+    kind: copyoff
+    gpus: 0                      # CPU-only Modal function, runs beside the next stage. (queue_runner bills it as 1 GPU while it runs: a small conservative over-count of the USD estimate)
+    est_hours: 0.05
+    max_attempts: 1
+    needs: [T4_selfplay]
+    cmd: >-
+      ( modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::copy_off --stage T4_selfplay ) || {{ echo "WARNING: T4_selfplay_copyoff failed: weights/results of T4_selfplay only on the Volume (HF upload or copy-off not verified)" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true

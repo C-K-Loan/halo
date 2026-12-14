@@ -1,0 +1,35 @@
+{
+ "files": {
+  "crater15/prompt.py": "84418a0d155326293ed007297822df7bb38d4c02073d4a74b06305c7eeb5f848",
+  "crater15/parse.py": "3d3c3eb76ad476d87ebf92281d0b921a62fe5ff0778e4c48a840805caace1ce4",
+  "crater15/par_sim.py": "270205e5cdcb33bb83d21ca8ea7e191caa32670872ae323195ca7ede9ad3ba0d",
+  "crater15/wording.py": "c1f721fcf1edd214aa5b219a18d196a5ce2cd2537023af0fb35b416b889069f2",
+  "crater15/base_wrapper.py": "95b5655f3542983e834ea423712dce9ef94bb42a49c7ac92fa3fad735c30c18c",
+  "crater15/dataset_maps.py": "e75d856809d70694664dec23e7f9eb4a1f1f7cdb6001d8fdbb05009d1d8a8525",
+  "crater15/seed_ranges.py": "b8320c2a1eae5ffde03400ab7cfe968a3d2831dcef970cf97f15be1b86680cdc",
+  "crater15/seed_guard.py": "cbf7f0e35ecf91639ae615901f9f58f86644a989fc74976d92eabf515ef6e441",
+  "crater15/templates/P1.txt": "185e8834a2f8cc87f60fc298b14d397ff7e32c3cc7cec5599a02fe61ce64d4ef",
+  "crater/sim.py": "829a0facc39ccf005030308cb7595b715bbb3f90e789fb1306422e8ecc60c471",
+  "crater/protocol.py": "07456e48b31cd9bbfd839adc9812bc88c65b63cd148819e7bbe0a660f9bae8f1"
+ },
+ "golden_prompts": [
+  {
+   "update": 0,
+   "slot": 0,
+   "seed": 70320748,
+   "prompt_sha256": "5888665e7d80155a80b3687b74b62530a67c5bf6fbdfb93968c9988235787136"
+  },
+  {
+   "update": 1,
+   "slot": 7,
+   "seed": 70821665,
+   "prompt_sha256": "1397725be985a8e621eee560b7a273ee378dcaf4fef580104b5e63248b272ad0"
+  },
+  {
+   "update": 2,
+   "slot": 40,
+   "seed": 70722680,
+   "prompt_sha256": "0910bfe03bd0ffdfdb9df08bf833b8a21186e7e75f4a0bbe2c33a5310476cdb8"
+  }
+ ]
+}

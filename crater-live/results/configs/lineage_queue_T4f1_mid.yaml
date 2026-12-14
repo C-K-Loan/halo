@@ -1,0 +1,21 @@
+# lean set on the T4 update-50 and update-80 weights-only checkpoints (own workdir W_T4MID, own container, T4 untouched)
+run_id: lineage1
+lineage: crater1-modal-T4f1-mid
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+notify_cmd: "echo NOTIFY {message}"
+stages:
+  - name: T4f1_u50_eval
+    kind: eval
+    gpus: 1
+    est_hours: 0.5
+    max_attempts: 1
+    bill_after_file: GPU_STARTED
+    cmd: "bash -c 'until modal volume ls crater W/stages/T4_selfplay_f1/ckpt/checkpoint-100/trainer_state.json >/dev/null 2>&1; do sleep 120; done; sleep 90; bash {home}/Agent/career/workspace/crater/tools/headroom_guard.sh 3 || exit 9; touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"
+  - name: T4f1_u80_eval
+    kind: eval
+    gpus: 1
+    est_hours: 0.5
+    max_attempts: 1
+    bill_after_file: GPU_STARTED
+    cmd: "bash -c 'until modal volume ls crater W/stages/T4_selfplay_f1/ckpt/checkpoint-160/trainer_state.json >/dev/null 2>&1; do sleep 120; done; sleep 90; bash {home}/Agent/career/workspace/crater/tools/headroom_guard.sh 3 || exit 9; touch {stage_dir}/GPU_STARTED && modal run {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1'"

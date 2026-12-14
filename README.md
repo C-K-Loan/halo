@@ -1,251 +1,373 @@
-<p align="center">
-    <img src="/logo.png" height="100" alt="Halo logo: a white ring on black">
-    <h3 align="center">Halo Competition</h3>
-</p>
+Agent Armageddon: Halo competition submission. Fork of whitecircle/halo (original Halo README: README-halo.md). Reproduction: crater-live/REPRODUCE.md. Submission files: competition/SUBMISSION.md, competition/submission.yaml.
 
-<p align="center">
-  Dec 1–10 · $400k in prizes ($250k in cash) · $5M in compute and API credits
-</p>
+# Agent Armageddon: Ministral-3B-Armageddon-0.1 released
 
-<p align="center">
-  <a href="https://whitecircle.com/halo/competition/terms.md"><strong>Terms</strong></a> ·
-  <a href="https://whitecircle.com/halo/docs"><strong>Halo docs</strong></a> ·
-  <a href="https://pypi.org/project/whitehalo/"><strong>PyPI (<code>whitehalo</code>)</strong></a> ·
-  <a href="examples/"><strong>Examples</strong></a>
-</p>
+<img src="docs/img/header.png" alt="Agents Armageddon" width="100%">
 
-<br/>
+**Interactive write-up and demo:** https://huggingface.co/spaces/CKL/agent-armageddon-report      
+**Play against the model:** https://huggingface.co/spaces/CKL/agent-armageddon-play
 
-The `competition` branch of [Halo](https://github.com/whitecircle/halo) is where every Halo Competition participant starts. It is Halo 1.3.0 plus the `competition/` folder: the setup script, the submission manifest and a one-page description of your submission.
+**Team lead:** @C-K-Loan
 
-The [Competition Terms](https://whitecircle.com/halo/competition/terms.md) are the rules that bind.
+Model: https://huggingface.co/CKL/Ministral-3B-Armageddon-0.1 (folder `ckpt/step-0120`). Trained with Halo for the WhiteCircle Halo competition.
 
-## Dates
+**Training a 3B model to play on par with its 119B teacher at a Worms Armageddon style game (SFT + self-play GRPO) for 45$**
 
-| When | What |
-|---|---|
-| Dec 1 | The competition opens |
-| Dec 10, 11:59 PM CET (10:59 PM UTC) | Cutoff. Your final code must be in your public fork before this time |
-| Dec 11–17 | We rerun and judge every submission |
-| Dec 18 | Winners are announced |
+RLVR and SPIRAL-style self-play on games have reported transfer to reasoning benchmarks [[1]](https://arxiv.org/abs/2506.24119) [[2]](https://arxiv.org/abs/2610.13995) [[3]](https://arxiv.org/abs/2506.08011) [[5]](https://arxiv.org/abs/2604.17696) [[6]](https://arxiv.org/abs/2505.19914) [[7]](https://arxiv.org/abs/2604.11805).     
+We ask if a physics game does the same.
 
-You do not have to be around for all ten days. What counts is that your final code is in your public fork, and runs, before the cutoff.
+We present **Ministral-3B-Armageddon-0.1**: Ministral 3 3B as base, trained via teacher SFT (Mistral Small 4, 119B) and SPIRAL-style self-play GRPO on a two-player artillery physics game with verifiable rewards, inspired by [Worms Armageddon](https://www.youtube.com/watch?v=05SbgPklysM).
 
-## Changes since Dec 1
+While not transferring to any meaningful metric, the model's skill in the game is on par with the teacher:
+its score against a scripted bot rises from 0.004 to 0.167 (teacher 0.129), its hit rate from 1.2% to 7.4%, and its invalid moves fall from 77% to 0.9%.
+You can play against it on https://huggingface.co/spaces/CKL/agent-armageddon-play.
 
-The branch can gain commits while the competition runs. Each line names a change to what you do, with the time of its commit in UTC:
+In our game, two worms on a destructible 2D map can walk, jump and shoot each turn.
+Shots require a power and an angle and are affected by gravity and wind.
+Both players' turns play out in parallel, to remove the first-player advantage.
 
-- Dec 1, 10:02: the reference benchmarks landed, with [Measuring an optimization](#measuring-an-optimization).
-- Dec 1, 12:29: the reference benchmarks are optional. The judges use them, and a change no row shows is measured with a benchmark of your own, described in sections 2 and 3 of the manifest.
-- Dec 1, 14:06: the App copies up to 50 branches of a repository, not 20, and the public fork no longer has a Dec 8 date. It has to exist, with the App on it, before the cutoff.
-- Dec 1, 14:27: four fixes to the reference benchmarks landed. To measure with them, merge the branch's tip and move `base_commit` to it, as [Measuring an optimization](#measuring-an-optimization) says.
-- Dec 1, 14:38: the writeup goes on your HuggingFace Space or on Lovable.
-- Dec 1, 18:35: the setup script checks the GitHub CLI's sign-in for the `workflow` scope and asks to add it before it creates anything, since GitHub refuses to push Halo's workflow files without it. If your setup stopped at step 3 with a push refused for that scope, download the script again and run it in the same folder with the same options, and it reuses what the first run made.
-- Dec 2, 06:27: Halo trains Meta's models. Muse Glimmer 30B trains under FSDP2, TP2, CP2 and PP, with recipes for SFT, DPO, KTO, SMPO, reward, classification and GRPO, and takes image rows. Muse Spark Open trains LoRA on its text attention at EP8 on one 8× B300 node, for SFT and offline GRPO. Their pages: [Muse Glimmer](agent-docs/models/muse-glimmer.md), [Muse Spark](agent-docs/models/muse-spark.md). On Inkling and Inkling 2, a model message's thinking and tool calls now train with its answer ([Collators](agent-docs/data/collators.md#eos-pad-and-the-response-template)). To build on these, merge the branch's tip and move `base_commit` to it.
-- Dec 2, 07:57: a fix for `Triton >= 3.4.0 and < 3.7.1 on Hopper GPUs produces incorrect results for gated chunk_bwd_dqkwg`, which stopped Qwen3.5, Qwen3.6, Qwen3-Next, Qwen3.8-Flash-Next and Ring-mini-linear-2.0 at the first backward on H100 and H200. Halo now runs that one kernel in PyTorch there ([Qwen3.5](agent-docs/models/qwen3_5.md#linear-attention-qwen3_5moegateddeltanet)). Merge the branch's tip to get it; the image stays as it is.
-- Dec 2, 08:37: the reference benchmarks check more. The clocks of the CPU rows now include loading the tokenizer and the sample, each launch gets its own data root and its own copy of the sample, and a head fails when its measured launches run over four times faster than its warm-up or use more CPU time than the row's pinned CPUs allow. Any file under the kit's directory counts as the kit. The loss checks no longer fail identical code at 1,024 tokens: on the rows where it was measured, identical code now fails them in under 1 run in 100. Muse Glimmer 30B and Muse Spark Open have rows, listed under [Measuring an optimization](#measuring-an-optimization). To measure with them, merge the branch's tip and move `base_commit` to it.
-- Dec 2, 09:19: the setup script works on a clone that has no local `main`, such as one made with `git clone -b competition`, and it stops before changing anything on a partial or shallow clone, printing the commands that make it a full one. If your setup stopped at step 3 with `src refspec main does not match any` or `could not fetch` an object `from promisor remote`, download the script again and run it in the same folder with the same options.
-- Dec 2, 13:55: the reference benchmarks check more. Each side runs its own copy of the kit, and a head gets no credit for work moved out of the measured clock into its imports or its config parse, or for files written into the interpreter's directories. On the CPU rows a launch may leave no process running, and a process it double-forks away still counts toward its CPU seconds. A training row's result block also prints what each optimizer step ran over and the step-1 gradient norm, which no check judges. To measure with them, merge the branch's tip and move `base_commit` to it.
-- Dec 2, 14:01: Muse Spark Open also trains from its 4-bit NVFP4 release, which fits four B300s at EP4. With `frozen_quantized_experts: true` the run keeps the packed experts frozen and trains LoRA on the text attention; the recipe is `examples/sft/muse_spark/muse-spark-open-nvfp4-ep4-lora.yaml`, and [Muse Spark](agent-docs/models/muse-spark.md#nvfp4-release) has the measured numbers. A lazy load whose plan is larger than a GPU's memory now stops before it loads any weight. To build on these, merge the branch's tip and move `base_commit` to it.
+**Method:** Two stages, 145 optimizer steps total:
+1. Teacher SFT: We generate 2,180 turn samples with the teacher playing itself. We then train the student for 207 steps on the teacher's moves with batch size 32 and LR 1e-5. With increasing steps the model outputs the correct format, but it loses transfer points. We continue the RL stage with the model after 25 steps, because it has learned the game format already and has the smallest loss in transfer.
+2. Self Play Spiral GRPO: Inspired by [SPIRAL](https://arxiv.org/abs/2506.24119) [[1]](https://arxiv.org/abs/2506.24119) and [GameSmith](https://arxiv.org/abs/2610.13995) [[2]](https://arxiv.org/abs/2610.13995), we adapt SPIRAL. The model plays itself on a fresh map each game; one seat is trained and each map is played twice, once from each seat. The reward is per game: +1 for a win, 0 for a draw, -1 for a loss, and an invalid move ends the game at -1.5. We chose to play out turns in parallel to eliminate first turn advantage.
 
-## Set up
+**Datasets**
+1. Teacher SFT data: Mistral Small 4 (119B, reasoning off) plays itself for 712 games on 8 map types. We drop draws, keep the winner's moves and drop shots that hurt the shooter more than the enemy: 2,180 moves.
+2. Teacher SFT data, physics prompt: same as 1) but only 259 moves.
+3. Game QA: 6,700 engine-checked questions (where a shot lands, damage, move outcome); 300 held out. Too hard for student and teacher: 1 to 4% and 7.5% right. Never trained on, evaluation only.
+4. Transfer set: 1,275 items from 12 public benchmarks.
 
-You need `git`. The script installs the GitHub CLI if it is missing, signs you in, and asks before it creates anything:
+**Eval:**
+1. Game skill rubrics: hit rate, damage dealt, self-damage, invalid answers.
+2. Score vs a scripted bot: 30 games on each of the 8 map types (240 games), with the teacher on the same bot as reference.
+3. 1,275 transfer items in maths, physics, general knowledge and tasks close to the game (planning, spatial reasoning, puzzles). See Appendix C for a breakdown.
+4. 200 held-out questions about the game itself.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/whitecircle/halo/competition/competition/setup.sh -o setup.sh
-bash setup.sh
-```
+**Results**
+We ran the eval for every checkpoint trained.
 
-It gives you:
+| | Base | SFT, 25 steps | SFT, 207 steps | **SFT 25 Steps + Self play 60 Updates** | Teacher |
+|---|---|---|---|---|---|
+| Score vs bot | 0.004 | 0.123 | 0.215 | **0.167** | 0.129 |
+| Invalid answers | 77% | 4.7% | 1.1% | **0.9%** | 4.2% |
+| Hit rate | 1.2% | 7.9% | 9.0% | 7.4% | 11.2% |
+| Game length, rounds | 0.3 | 6.5 | 8.1 | 8.7 | 6.0 |
+| Response length, tokens | 2,498 | 1,038 | 925 | 937 | 1,060 |
+| Transfer | 0.368 | 0.296 | 0.233 | **0.321** | |
+| Game QA, 200 questions | 1.5% | 3.4% | not measured | 3.3% | 7.5% |
+| Looping replies (White Circle judge, 100 replies) | 43% | | | 12% | |
 
-- a **private copy**, `<you>/halo-private`, where you work. Only you, your teammates and the competition's GitHub App can see it;
-- a local clone of it on a branch `work` that starts from `competition`. The script writes `base_commit` into `competition/submission.yaml` and does not commit it: commit it with your first change;
-- a **public fork**, `<you>/halo`, which is how you hand in your final code. You can skip it at first and run the script again later. You need it, with the GitHub App on it, for the final submission.
+- **Plays on par with the teacher**: by reliability, not by aim: a quarter of the teacher's invalid answers, two thirds of its hit rate.
+- **No positive transfer**: Transfer drops 0.368 to 0.321; the loss is in maths (0.62 to 0.48). Physics, general knowledge and near-game tasks stay within noise.
+- **Long SFT is what costs transfer points**: 0.233 at 207 SFT steps vs 0.296 at 25 SFT steps.
+- **Self-play regains the transfer loss**: from 0.296 at 25 SFT steps to 0.321 after 60 self-play updates.
+- **Self-play collapses into passivity**: after about update 60 of self-play, the model has learned the game format and not to hurt itself, by shooting off the map. Games collapse into stalemates that hit the turn limit, and transfer seems to drop.
 
-Then the script opens the install page of the `halo-competition` GitHub App. Keep "Only select repositories" and tick only your private copy and, if you created it, your public fork. The App is how your work is recorded, so leave it installed until the results are out.
+![Metrics over the training lineage](docs/img/lineage-metrics.png)
 
-The script is safe to run again. On a team, only the team lead runs it. The lead commits the filled `base_commit`, pushes `work` and adds the teammates as collaborators on the private copy. Once `work` is pushed, each teammate clones that branch with `git clone -b work https://github.com/<lead>/halo-private` and adds Halo as a remote with `git remote add halo https://github.com/whitecircle/halo.git`, without running the script. A plain clone lands on `main`, which has no `competition/` folder. Everyone who commits to the private copy after `base_commit` counts as a member of the team.
+*Interactive version: https://huggingface.co/spaces/CKL/agent-armageddon-report*
 
-## Run Halo
+**Experiments**
 
-Halo needs NVIDIA Hopper (H100, H200) or Blackwell (B200, B300, RTX PRO 6000) GPUs on an x86_64 Linux machine, so it does not run on a laptop. On an RTX PRO 6000 (`RTX 6000 PRO` in the manifest), add `--attn_implementation=sdpa` after the `--` of a launch: the auto-selected FlashAttention-4 does not run on it. Expert parallelism does not run there either, because DeepEP needs NVLink between the GPUs. Only layouts without it, such as one GPU or plain FSDP2, can run on the card, and none has been validated there ([Supported matrix](human-docs/supported-matrix.md)).
+*Rewards:* We compared 3 reward types, all one reward per game:
+1. Plain outcome, as in SPIRAL [[1]](https://arxiv.org/abs/2506.24119): +1 / -1 for winning or losing the game. An invalid move ends the game at once (-1.5).
+2. Shaped: the same, plus the health difference at the end of the game, and penalties for shots that leave the map or damage nobody, and for draws.
+3. Soft invalid rule: plain outcome, but an invalid move only skips the turn instead of ending the game.
 
-You write code and configs in your private copy and launch on a GPU machine: your own, or one from [Modal](human-docs/modal.md) or [HuggingFace Jobs](human-docs/huggingface-jobs.md). The jobs on those two pages run Halo 1.3.0 from the image, not your checkout, so changes you make to Halo's code do not reach them.
+1\) performed best, but stagnated around 60 updates: the players turned pacifist and shot off the map until the game ran out (hit rate 15% to 2%, shots off the map 28% to 66%, half the games reaching the round limit).
 
-Install `whitehalo`, not `halo`: `pip install halo` is an unrelated package. `whitehalo` pulls the Halo image for your GPUs and runs Halo inside it, so nothing is compiled on your machine.
+2\) was not better after 20 updates, so we stopped it: more games lost to invalid moves (46% vs 29%) and a lower hit rate (8.9% vs 11.5%). The shaped terms were tiny next to win or loss (0.03 against 0.65 per game), so the model still learned almost only from the outcome.
 
-```bash
-pip install whitehalo==1.3.0 # Python 3.12 or newer
-whitehalo doctor             # checks Docker, the NVIDIA driver (R580 or newer), the GPU type and disk
-whitehalo setup              # pulls the image for your GPUs; add --with-vllm for online or environmental GRPO (--with-vllm-inkling2 for Inkling 2)
-cp .env.example .env         # in your private copy: add HF_TOKEN, WHITECIRCLE_API_KEY and your other keys
-whitehalo launch sft examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml -n 1 -- --report_to=none
-```
+3\) (run on the physics-prompt lineage, so not a clean comparison) made the model unreliable: invalid moves rose from 7% to 20% during training, where the hard rule had driven them from 34% to 1%. Under evaluation rules it lost 172 of 240 games by its own invalid move. It also turned passive.
 
-`whitehalo setup` pulls the image of its own version and tags it for local use. Pin `whitehalo` to 1.3.0, the release this branch starts from, which pulls `public.ecr.aws/whitecircle/halo:blackwell-1.3.0` or `:hopper-1.3.0`; a later `whitehalo` would pull a later image. Run `whitehalo launch` from the root of your private copy: there it mounts your checkout at `/workspace`, and anywhere else it runs the image's own Halo without your changes. `whitehalo launch --help` lists the options, `--dry-run` prints the container command, and `whitehalo shell` opens a shell in the container. [whitehalo](human-docs/whitehalo.md) and [Installation](human-docs/installation.md) have the details, and [Quickstart](human-docs/quickstart.md) walks through a first run.
+No reward on the game's outcome taught aiming. The hard invalid rule was the only term that reliably changed behaviour.
 
-## Tracks
+![Self-play: the collapse into round-cap stalemates](docs/img/stalemate.png)
 
-A project is one of two kinds, and its track ID names the kind and the model.
+*Interactive version: https://huggingface.co/spaces/CKL/agent-armageddon-report*
 
-| Track IDs | Partner | Model |
+## Appendix
+
+**Platforms used**
+- **Halo**: all training. Teacher SFT and self-play GRPO run in Halo; we added our game as a Halo training environment (prompt per turn, engine-computed reward, invalid-move rule, per-game statistics).
+- **White Circle**: evaluation of the model's reasoning traces. 12 plain-language policies judged on 100 matched first-round replies per model; looping replies fall from 43% (base) to 12% (submitted), see Results.
+- **Modal**: training hardware. 1 H100 for SFT, 2 H100 for self-play (one trains, one serves the model for the games).
+- **Mistral API**: the teacher (Mistral Small 4) for the SFT data and as the reference player against the bot and on the game questions. Mistral Vibe for small delegated tasks through our own agent harness.
+- **Hugging Face**: storage and release of every checkpoint, the datasets and the model card; this write-up as a Space.
+- **Own RTX 3090**: every evaluation in the tables (games against the bot, transfer set, game questions).
+
+**A. Reward shapes of the 3 self-play runs** (one reward per game)
+
+| | 1. Plain outcome | 2. Shaped | 3. Soft invalid rule |
+|---|---|---|---|
+| Win / loss | +1 / -1 | +1 / -1 | +1 / -1 |
+| Health difference at the end | | + 0.5 x (enemy HP lost - own HP lost) / 100 | |
+| Round limit, equal HP | 0 | -0.5 | -0.5 |
+| Both die in the same round | 0 | -0.25 | -0.25 |
+| Shots off the map | | -0.2 x their share | |
+| Shots that damage nobody | | -0.1 x their share | |
+| Own invalid move | -1.5, game ends | -1.5, game ends | turn skipped, -0.5 x share; three in a row: -1.5, game ends |
+| Opponent's invalid move | +0.5 | health term only, if positive | 0 if three in a row |
+| Round limit | 25 | 25 | 15 |
+| Start model | SFT 25 steps | SFT 25 steps | SFT 25 steps, physics prompt |
+| Updates run | 100 | 20 | 50 |
+
+**B. Spend** (what we actually spent, including restarts; rounded; self-play stages are estimates from run time at 9.50 USD per hour on 2 H100, the rest from logs)
+
+| What | Where | Spent |
 |---|---|---|
-| `opt-gpt-oss`, `ft-gpt-oss` | OpenAI | gpt-oss |
-| `opt-gemma`, `ft-gemma` | Google DeepMind | Gemma |
-| `opt-mistral`, `ft-mistral` | Mistral | Mistral |
-| `opt-inkling`, `ft-inkling` | Thinking Machines | Inkling |
-| `opt-meta`, `ft-meta` | Meta | Muse Glimmer or Muse Spark; Spark trains LoRA at EP8 on one 8× B300 node, for SFT and offline GRPO ([Muse Glimmer](agent-docs/models/muse-glimmer.md), [Muse Spark](agent-docs/models/muse-spark.md)) |
-| `opt-nemotron`, `ft-nemotron` | NVIDIA | Nemotron |
-| `opt-hf`, `ft-hf` | HuggingFace | `opt-hf`: the parts of Halo built on Hugging Face libraries; `ft-hf`: any other model on the Hub |
+| Teacher SFT data, all sets | Mistral API | about 17 USD |
+| SFT, the full 207 steps (the 25 used: about 0.40 USD) | Modal, 1 H100 | 3 USD |
+| Self-play, plain outcome, 100 updates (to update 60: about 55 USD) | Modal, 2 H100 | about 90 USD |
+| Self-play, shaped reward, 20 updates | Modal | 16 USD |
+| Physics prompt: 2 SFT runs + 50 self-play updates | Modal | about 37 USD |
+| Aborted and restarted runs, smoke tests, early Modal evals | Modal | about 49 USD |
+| **Modal total** | | **195 of 230 USD** |
+| All evaluations in the tables (vs bot, transfer, game QA) | own RTX 3090 | 0 |
 
-- **Optimization (`opt-*`):** make Halo train the track's model faster or with less memory, without changing what it trains. You measure your change against the Halo commit you started from (`base_commit` in the manifest), and we rerun your measurement from a clean checkout. The reference benchmarks in `scripts/benchmarks/reference/` are the tool the judges use for that ([Measuring an optimization](#measuring-an-optimization)); you can use them or bring a benchmark of your own. Submissions are ranked within one category and one GPU type, and the judges also score how small and modular the change is.
-- **Post-training (`ft-*`):** post-train a model with Halo so it gets measurably better at something useful. Your code, data and model have to be public by the final submission. Your training data must not overlap your eval: the judges check for duplicates and test on fresh items.
+**The submitted model as we ran it, with restarts: about 55 USD of self-play. A clean single run is cheaper, see D.**
 
-A model that Halo supports and no partner track names still takes part, in the HuggingFace track. It is compared with other submissions on the same model and the same GPU type when there are other results on that model. Halo's [compatibility matrix](agent-docs/models/README.md#compatibility-matrix) lists the supported families.
+**C. Transfer set breakdown** (1,275 items, 12 public benchmarks; submitted model against the base on the same items and seed)
 
-A project of either kind can also win a best-use prize from a partner. If your project uses Modal, Baseten, Nebius Token Factory, OpenRouter, Firecrawl, Lovable or White Circle, list them in `partner_tracks` in the manifest (`modal`, `baseten`, `nebius`, `openrouter`, `firecrawl`, `lovable`, `white-circle`) and in the "Platforms used" section of your writeup, with what ran there and how much. A submission that does not use Halo cannot win.
+![Transfer benchmarks: submitted model against the base](docs/img/transfer-sunburst.png)
 
-## Measuring an optimization
+*Interactive version: https://huggingface.co/spaces/CKL/agent-armageddon-report*
 
-The reference benchmarks in `scripts/benchmarks/reference/` measure an optimization on fixed workloads called rows. `compare.py run` launches your `base_commit` and your checkout in turn on one node. It judges the speedup at each point against that point's noise and checks that both sides train the same rows to the same losses. [Reference benchmarks](agent-docs/optimization/reference-benchmarks.md) explains how a row is measured and judged, and what a run costs. The kit is optional. The judges use it to rerun and compare submissions, so a row of your track is the shortest way to a result they can check. A change the rows cannot show is measured with a benchmark of your own: commit its code and configs, and describe it in sections 2 and 3 of the manifest.
+| Area / benchmark | Items | Base | Submitted | Change | Verdict |
+|---|---|---|---|---|---|
+| **All pooled** | 1275 | 0.368 | 0.321 | -0.047 | down |
+| **General** | 80 | 0.425 | 0.338 | -0.087 | noise |
+| &nbsp;&nbsp;MMLU-Pro | 80 | 0.425 | 0.338 | -0.087 | noise |
+| **Maths** | 445 | 0.620 | 0.478 | -0.142 | down |
+| &nbsp;&nbsp;AIME24 | 30 | 0.037 | 0.008 | -0.029 | down |
+| &nbsp;&nbsp;AMC23 | 40 | 0.316 | 0.163 | -0.153 | down |
+| &nbsp;&nbsp;GSM8K | 125 | 0.880 | 0.736 | -0.144 | down |
+| &nbsp;&nbsp;MATH-500 | 250 | 0.608 | 0.456 | -0.152 | down |
+| **Near transfer** | 500 | 0.264 | 0.290 | +0.026 | noise |
+| &nbsp;&nbsp;ACPBench | 125 | 0.512 | 0.512 | +0.000 | noise |
+| &nbsp;&nbsp;Reasoning-Gym [[4]](https://arxiv.org/abs/2505.24760) | 250 | 0.056 | 0.108 | +0.052 | noise (5 seeds) |
+| &nbsp;&nbsp;SpatialEval-text | 125 | 0.432 | 0.432 | +0.000 | noise |
+| **Physics** | 250 | 0.108 | 0.096 | -0.012 | noise |
+| &nbsp;&nbsp;IPhO | 31 | 0.000 | 0.000 | +0.000 | noise |
+| &nbsp;&nbsp;JEEBench-physics | 50 | 0.180 | 0.140 | -0.040 | noise |
+| &nbsp;&nbsp;OlympiadBench-physics | 41 | 0.000 | 0.073 | +0.073 | noise |
+| &nbsp;&nbsp;PHYSICS-en | 128 | 0.141 | 0.109 | -0.031 | noise |
 
-Pick a row of your track. `compare.py list` prints every row, and each row ID starts with its model:
+"down" = the 95% interval of the change excludes zero; "noise" = it includes zero. AIME24 and AMC23 are sampled 8 times per item; every item counts once.
 
-| Track | Rows |
-|---|---|
-| `opt-gpt-oss` | `gpt-oss-20b-*` |
-| `opt-gemma` | `gemma4-26b-a4b-*` |
-| `opt-mistral` | `mistral-small-4-*` |
-| `opt-nemotron` | `nemotron-3.5-lightning-*` |
-| `opt-inkling` | `inkling2-*` |
-| `opt-meta` | `muse-glimmer-30b-*` and `muse-spark-open-*` |
-| `opt-hf` | `qwen3-*` and `qwen3.5-*` |
+**D. Minimal reproducible recipe** (the shipped model in one clean run, no restarts, which is why it is below the spend in B; estimates from measured run times and prices)
 
-A change on a model with no row is measured with a command of your own, as sections 2 and 3 of the manifest describe. So is a change in one of these, which no row measures:
+| Stage | What is needed | Cost |
+|---|---|---|
+| Teacher data | 800 moves (25 steps x batch 32), about 260 teacher self-play games on the Mistral API | about 2 to 4 USD |
+| SFT, 25 steps | 1 H100, about 10 minutes including model loading; batch 32, LR 1e-5 | about 0.80 USD |
+| Self-play, 60 updates | 2 H100, about 4.5 hours (about 4.5 minutes per update); 128 moves and 2 optimizer steps per update, LR 1e-6 | about 42 USD |
+| **Total** | | **about 45 USD** (up to 50 with the larger data estimate) |
 
-- weight loading, on any model, Muse Spark Open's included;
-- async RL or weight sync on Gemma 4, Inkling 2 or the HuggingFace track's models;
-- the `other` category on Mistral Small 4, Inkling 2, Muse Glimmer 30B or Muse Spark Open;
-- a full fine-tune of Inkling-2-Mini, whose only row is LoRA.
+Evaluation is not included: it ran on our own RTX 3090. The SFT stage alone, under 5 USD with its data, already reaches the teacher's score against the bot (0.123 vs 0.129).
 
-The kit has no row for teacher distillation. A classification or reward row checks the data it trained and that its loss stays finite, so it cannot show that the update is unchanged. The samples-per-second rate of an `rl` row cannot show a small gain yet, while the seconds per sync of a `weight-sync` row compare fairly. The guide's [Limits](agent-docs/optimization/reference-benchmarks.md#limits) give the reasons.
+**E. Hyperparameters of the shipped model** (value used, and why or where it comes from)
 
-The row's category and method, both in `compare.py list`, set `optimization.category`:
+*E.1 Teacher data generation*
 
-| Row | `optimization.category` |
-|---|---|
-| `step-time`, method `sft` | `sft-step-time` |
-| `step-time`, method `grpo-offline`, on Mistral Small 4, Nemotron 3.5 Lightning, Muse Glimmer 30B or Muse Spark Open | `async-rl` |
-| Any other `step-time` row | `other` |
-| `rl` | `async-rl` |
-| `data-processing`, `tokenization` or `weight-sync` | The same name |
+| Setting | Value | Why / source |
+|---|---|---|
+| Teacher model | Mistral Small 4 (`mistral-small-2603`), plays both seats against itself | Strong open model reachable by API |
+| Reasoning setting | reasoning off ("reasoning none") | Teacher replies must be short visible reasoning plus boxed move |
+| Temperature | 0.65 | More game variety than 0.3, fewer invalid replies than 1.0 |
+| top_p | not sent, API default applies | Not pinned in code; logged per run |
+| Max tokens | 4096 per reply | `dataset_gen.py` default `--max-tokens`; same cap as rollouts |
+| Prompt | P1 (full rules, no examples, "reason step by step", one `\boxed{}` move) | SPIRAL [[1]](https://arxiv.org/abs/2506.24119)-style boxed-answer prompt |
+| Round cap | 25 rounds | Provisional cap in settings; SPIRAL [[1]](https://arxiv.org/abs/2506.24119) and GameSmith [[2]](https://arxiv.org/abs/2610.13995) use 50 turns, our bot never reaches 25 |
+| Games | 712 finished, 142 draws dropped, 570 kept; about 3,350 winner rows | Target was 50 per map type (400 games), extended until every type had enough decided games |
+| Map types | 8 (T1 hills, T2 valley, T3 ridge, T4 islands, T5 steps, T6 canyon, T7 cells, T8 pillars); seeds 50,000,000+ | One game, so variety comes from maps; ranges disjoint from eval (90M), fresh eval (60M), self-play (70M) |
+| Retries | 3 attempts per turn, 2 game restarts, 1 network retry on 429/5xx; failing seat aborts game | `crater15/selfplay.py` (`TG_ATTEMPTS`, `TG_MAX_RESTARTS`) and `dataset_gen.py` docstring |
+| Row selection | Winner's replies only; draws and invalid-ended games dropped | SPIRAL [[1]](https://arxiv.org/abs/2506.24119) rule "winning trajectories"; GameSmith [[2]](https://arxiv.org/abs/2610.13995) silent |
+| Filter N1 | Drop row if shot hurt own worm more than enemy: about 3,350 -> 2,694 rows | Our own filter comparison, see appendix F; about 660 rows removed |
+| Struck maps | 3 T7 maps removed (seeds 50700084, 50700088, 50700159) | Scene near-duplicates of evaluation maps |
+| Per-type cap | About 273 rows per type, whole games: 2180 rows total | Balances map types |
+| Cost | about 17 USD for all teacher work | From the run logs |
 
-On the Meta track the organizers set async RL to offline GRPO on both models, so the Muse Glimmer 30B row maps to `async-rl` too, although Halo also trains Glimmer online. An online GRPO change on Glimmer is measured with a command of your own.
+*E.2 SFT*
 
-`compare.py run` refuses a base commit without the kit. If your `base_commit` predates the kit on this branch (`git cat-file -e <base_commit>:scripts/benchmarks/reference/compare.py` fails), merge the branch's tip into your work, write the tip into `base_commit` and commit:
+| Setting | Value | Why / source |
+|---|---|---|
+| Base model | `mistralai/Ministral-3-3B-Base-2512` @ `6f9c4b12a95b139af68670a6713616b757923735` | Smallest Ministral 3 base model; revision pinned as the hub head at the time |
+| Rows | 2180 (`sft_n1_273.jsonl`) | Output of section 1 |
+| Steps run / step used | 207 planned and run; step 25 used | Step 25 chosen: first checkpoint with valid replies 0.943 (40-game check) and transfer 0.296 vs 0.233 at step 207 |
+| Batch size | 32 (4 per device x 8 accumulation) | GameSmith [[2]](https://arxiv.org/abs/2610.13995) Table 12 effective batch 32 |
+| Learning rate | 1e-5 | GameSmith [[2]](https://arxiv.org/abs/2610.13995) Table 12; no sweep (neither paper swept) |
+| Scheduler | Cosine; at step 25 LR still about 0.98e-5 | GameSmith [[2]](https://arxiv.org/abs/2610.13995) (cosine decay); step 25 is mid-run, not annealed |
+| Warmup | 0.03 of steps (about 6 steps) | GameSmith [[2]](https://arxiv.org/abs/2610.13995) 3 percent warm-up |
+| Optimizer | AdamW; betas not recorded | Trainer default; the config sets no optimizer key |
+| Weight decay | 0.0 | SPIRAL [[1]](https://arxiv.org/abs/2506.24119) RL uses 0.0, GameSmith [[2]](https://arxiv.org/abs/2610.13995) SFT silent; Mistral repo suggests 0.1 |
+| Gradient clipping | max norm 1.0 | SPIRAL [[1]](https://arxiv.org/abs/2506.24119) Table 6 value reused |
+| Epochs seen at step 25 | 25 x 32 = 800 rows = 0.37 pass (69 steps per pass; 3 passes planned) | 3 passes planned, below GameSmith [[2]](https://arxiv.org/abs/2610.13995)'s 8, since one game repeats less |
+| Max sequence length | 8192, no packing | Config; replies capped at 4096 tokens in the data |
+| Precision | bf16, flash_attention_2, gradient checkpointing | Config |
+| LoRA or full | Full fine-tune; vision tower and projector frozen | Full fine-tune; Mistral also froze the vision encoder |
+| Loss masking | Completion only: marker "Reply:\n" + reply + end token; prompt masked | `train_on_completions_only`; marker without leading blank line, else 0 of 3,885 rows matched |
+| Seed | 20261212, data_seed 20261213 | `results/configs/seeds.yaml` |
+| Hardware | 1 x H100 (Modal), 37.9 min for 207 steps, 3.00 USD | From the run logs |
+| Checkpoints | Weights only every 25 steps | Config |
+| Loss at step 25 | 0.538 (step 1 0.836, step 207 0.251) | From the run logs |
 
-```bash
-git fetch halo competition
-git merge FETCH_HEAD
-git rev-parse FETCH_HEAD   # the new base_commit
-```
+*E.3 Self-play GRPO*
 
-If the merge stops on a conflict in `competition/submission.yaml` or `competition/SUBMISSION.md`, keep your filled-in values and the new comments.
+| Setting | Value | Why / source |
+|---|---|---|
+| Environment | `crater_p1_selfplay`, P1 prompt (same as teacher), Halo `environmental.py`, one episode per seat | Matches the SFT format exactly; SPIRAL [[1]](https://arxiv.org/abs/2506.24119)-style self-play |
+| Opponent | Current policy, same vLLM server, temp 1.0, top-p 1.0, 4096 tokens | SPIRAL [[1]](https://arxiv.org/abs/2506.24119) self-play; no frozen opponent |
+| Seats trained | One seat per episode (the learner); the opponent's replies are generated and discarded. Each map is played twice, once with the learner in each seat (`episodes_per_map` 2) | Halo environment design; simultaneous play, so no seat baseline needed |
+| Moves per update | 128: whole games until at least 128 moves, exactly 128 reply rows kept at random | SPIRAL [[1]](https://arxiv.org/abs/2506.24119) batch of 128 moves |
+| Group size | 16 episodes per block (`num_generations` 16), whole batch is one group | Halo environmental setup |
+| Optimizer steps per update | 2 (`num_iterations` 2; batch 1 x accumulation 16) | SPIRAL [[1]](https://arxiv.org/abs/2506.24119) 2 passes per batch |
+| Learning rate | 1e-6 constant | SPIRAL [[1]](https://arxiv.org/abs/2506.24119) Table 6; GameSmith [[2]](https://arxiv.org/abs/2610.13995) RL also 1e-6; GlyphBench [[10]](https://arxiv.org/abs/2609.34214) shows 5e-6 helps but not tried |
+| Scheduler / warmup | Constant, no warm-up | SPIRAL [[1]](https://arxiv.org/abs/2506.24119) |
+| Optimizer, decay, clipping | AdamW, weight decay 0, max grad norm 1.0; betas not recorded | SPIRAL [[1]](https://arxiv.org/abs/2506.24119) Table 6 (AdamW 0.9, 0.95); our yaml sets no betas |
+| KL term | None (`beta` 0.0), clip epsilon 0.2 | SPIRAL [[1]](https://arxiv.org/abs/2506.24119) `--beta 0`; MARSHAL [[8]](https://arxiv.org/abs/2510.15414) (0.2) and Negotiation [[9]](https://arxiv.org/abs/2610.06204) (0.04) use KL but need a reference model |
+| Loss | `dapo` loss type, `train_on_sampled_tokens` true | Halo option; SPIRAL [[1]](https://arxiv.org/abs/2506.24119) uses a Dr.GRPO-style token sum, exact equivalence not recorded |
+| Advantage normalisation | Centred on whole-batch mean, no std scaling (`scale_rewards` none), degenerate groups dropped | Keeps the invalid penalty worse than a loss; SPIRAL [[1]](https://arxiv.org/abs/2506.24119) no std scaling |
+| Reward | Win +1, draw 0, loss -1 | SPIRAL [[1]](https://arxiv.org/abs/2506.24119) zero-sum payoff |
+| Invalid-move rule | Own invalid or cut-off reply -1.5 and match ends; opponent invalid +0.5; both invalid -1.5 | SPIRAL [[1]](https://arxiv.org/abs/2506.24119) code (-1.5 / +0.5); STRATAGEM [[5]](https://arxiv.org/abs/2604.17696) also punishes empty output; cut-offs trained on, not masked |
+| Round cap | 25 (`max_turns` 25) | Same as teacher data; reaching the cap is a draw (SPIRAL [[1]](https://arxiv.org/abs/2506.24119) rule) |
+| Rollout sampling | Temperature 1.0, top-p 1.0, top-k off, max 4096 tokens | SPIRAL [[1]](https://arxiv.org/abs/2506.24119) and GameSmith [[2]](https://arxiv.org/abs/2610.13995) both 1.0; 4096 is SPIRAL script cap |
+| Maps per update | Number of games varies with game length, not recorded as a fixed number; 128 moves kept | Whole games are played until 128 moves exist |
+| Map seed policy | Seeds 70,100,000..70,899,999; index stride 7; start must pass validity rule (37 percent of plain seeds fail) | Disjoint from eval; wrap fix after an index limit crash at optimizer step 112 (update 56) |
+| Updates run / shipped | 100 planned and run (200 steps); update 60 = step 120 shipped | Update 60 chosen after seeing collapse after about update 62 (selection effect) |
+| Checkpoints | Weights every 20 steps (every 10 updates); rolling full state every 20 steps | Config |
+| Hardware | 2 x H100 in one Modal container: trainer GPU 0, vLLM 0.32.0 server GPU 1; weights pushed every step | From the run logs |
+| Seeds | trainer 20261212, data 20261213, vLLM 20261214, environment run_seed 20261215 | `results/configs/seeds.yaml` |
+| Resume | Attempts 1-3 crashed at optimizer step 112 (update 56) on the map limit; step 120 came from attempt 4, resumed from step 100 | RNG not bit-identical to an uninterrupted run |
+| Parent | The SFT checkpoint at step 25, full fine-tune, vision tower frozen | From the run logs |
 
-Every time you merge the branch's tip into your work, write that tip into `base_commit` too, and measure again. With the old `base_commit`, the branch's own commits count as your change, and `report` prints no result block while the kit differs from the base's copy.
+*E.4 Evaluation*
 
-The two Mistral Small 4 training rows, `mistral-small-4-sft-ep8` and `mistral-small-4-offline-grpo-ep8`, train a bf16 copy of the FP8 release, which you convert once as the guide's [Setup](agent-docs/optimization/reference-benchmarks.md#setup) shows. On one run the download was 242 GB, and the conversion then wrote 222 GiB in 19 minutes on 32 CPU cores with no GPU, so it needs about 450 GiB of free disk. Leave `REF_MISTRAL4_BF16` out of `run.command`, since the directory exists only on your machine.
+| Setting | Value | Why / source |
+|---|---|---|
+| Games | 240 fixed maps, one game per map (fixed-map set, seed range 90M) | Our own sizing; noise about +-0.06 at this size |
+| Opponent bot | `bot:naive:12` (aims properly, aim noise sd 12) | Our own bot; base scores 0.0042 against it |
+| Seats | Parity seats (alternating), no seat swap | Our evaluation settings |
+| Sampling settings | Temperature 0.6, top-p 0.95, sampling seed 0 | SPIRAL [[1]](https://arxiv.org/abs/2506.24119) evaluation values (0.6 / 0.95) |
+| Max tokens | 4096 reply tokens | Same cap as training |
+| Prompt and cap | P1, round cap 25, base wrapper "Reply:" | Same as training |
+| Strict invalid rule | Missing box, unparsable, wrong fields or cut off ends the match as a loss for the offender; no tolerant parser | Model card: 18/240 games (7.5 percent) end this way |
+| Score | Win 1, draw 0.5; map bootstrap 95 percent plus Wilson interval | final_table: 0.1667 [0.127, 0.210] |
+| Transfer set | 1,275 items from 12 public benchmarks, frozen subsample, see appendix C | The subsample itself is not published |
+| Transfer seed and sampling | Seed 20261217 (second seed 20261218), temperature 0.6, top-p 0.95, cap 4096; one seed per model | Per-item samples vary by set (8 for AMC23, AIME24); seed role not recorded |
+| Hardware | Our own RTX 3090, vLLM 0.32.0, bf16 | Differs from Modal H100 by a few hundredths, not mixed in one comparison |
+| Fresh-map eval | 3 seeds x 96 new maps: submitted model 0.193, base 0.000 | The official eval command |
 
-The two Muse Spark Open rows, `muse-spark-open-sft-lora-ep8` and `muse-spark-open-offline-grpo-ep8`, need 8x B300 and train the public mirror `unsloth/Muse-Spark-Open-816B-A42B`, since the `meta-models` release is gated. Download it once at the pinned revision with `hf download unsloth/Muse-Spark-Open-816B-A42B --revision 49cade7b0c6ed297f0434229ac67eea5f9ae1220`: 1,644 GB, so a rerun of your `run.command` assumes it is already on disk. In our runs one launch of either row took 262 to 280 s, about 58 s of it loading the model on a host that had read the shards before, so four launches, the fewest a rerun makes, take about 19 of its 30 minutes. A load from a cold disk was not timed. The SFT row stops at 4k tokens, because rows of 8,192 tokens ran out of memory on 8x B300.
+Sources named in the tables: SPIRAL [[1]](https://arxiv.org/abs/2506.24119), GameSmith [[2]](https://arxiv.org/abs/2610.13995), STRATAGEM [[5]](https://arxiv.org/abs/2604.17696), MARSHAL [[8]](https://arxiv.org/abs/2510.15414), the negotiation study [[9]](https://arxiv.org/abs/2610.06204), GlyphBench [[10]](https://arxiv.org/abs/2609.34214), GameTalk [[11]](https://arxiv.org/abs/2601.16276), Ministral 3 [[12]](https://arxiv.org/abs/2601.08584). SPIRAL and GameSmith are the sources of the values we adopted; the others are comparison points.
 
-Two Muse Glimmer 30B rows run long. One launch of `muse-glimmer-30b-offline-grpo-fsdp2` took 7 minutes, so four take 28 of the rerun's 30. One launch of `muse-glimmer-30b-weight-sync-fsdp2` starts a fresh vLLM server, which took 2.5 minutes to report healthy, and trains 20 steps, which took 22 to 41 s each in a shorter run of its recipe, so four launches take more than 30 minutes.
+**F. Teacher data filter options**
 
-Run the kit inside the Halo image from the root of your checkout, on an idle node, as the guide's [Setup](agent-docs/optimization/reference-benchmarks.md#setup) describes. Use `whitehalo shell --scratch <directory on a large disk> -- <command>`, or set `HALO_SCRATCH` to that directory. Otherwise `whitehalo` mounts scratch only from a local disk other than the one at `/` with more than 20 GB free. Without one, the kit writes inside the container, and its data, downloads and `result.json` are gone when the container exits. The full run of your row is your measurement:
+Each rule decides which of the winner's moves are kept for supervised training. A shot "hits the enemy" if its own blast damaged the enemy. "Self-damage" means its own blast damaged the shooter. Numbers are for the simultaneous-play teacher set of 3,353 winner moves (569 winning games), before the final per-map-type balancing that gives the 2,180 moves we trained on. They are therefore from a larger, earlier version of the dataset, not from the final 2,180.
 
-```bash
-python scripts/benchmarks/reference/compare.py run <row> --base <base_commit>
-python scripts/benchmarks/reference/compare.py report <root>/results/<row>
-```
+| Filter rule | Moves kept | Share of kept shots that hit the enemy | Share with self-damage | Note |
+|---|---|---|---|---|
+| No filter (the papers' rule: keep every winner move) | 3,353 | 15.0% | 24.5% | Reference. About one in five shots (19.7%) hurt the shooter more than the enemy. |
+| Drop every shot that damaged the shooter at all | 2,532 | 6.6% | 0.0% | Teaches safe shots that miss: the hit rate falls by more than half. |
+| Same, and also drop shots that left the map | 1,772 | 9.5% | 0.0% | Keeps only 53% of moves. |
+| Drop shots that hurt the shooter more than the enemy (used) | 2,694 | 12.2% | 6.0% | Keeps 80% of moves and keeps trades where the enemy loses at least as much. |
+| Same, and also drop shots that left the map | 1,934 | 17.1% | 8.4% | Higher hit rate, but keeps only 58% of moves. |
+| Strictest shot rule, additionally drop shots landing more than 15 columns from the enemy | 763 | 22.0% | 0.0% | Keeps 23% of moves and trains almost only on close-range shots. |
+| Drop whole games the winner won mostly because the loser hurt itself (over 50% of the loser's health loss) | 1,471 | 18.8% | 26.8% | Throws away more than half the moves and leaves self-damage unchanged. |
+| Same, with a 75% threshold | 2,501 | 17.3% | 25.3% | Mild effect; self-damage is still common. |
+| Drop every self-damaging shot, plus the 75% game rule | 1,868 | 8.1% | 0.0% | No better than dropping self-damaging shots alone. |
 
-`run` names the scratch root in its first line and writes `result.json` under `<root>/results/<row>`. Run one `run` or `rl` at a time per scratch root, because two that share a root and a base commit race on the export of the base commit's tree. `report` prints the result table, then the `result:` block for the manifest, which exists only for a run of every point of the row that passed every check.
+We chose "drop shots that hurt the shooter more than the enemy". A stricter "no self-damage at all" rule teaches safe shots that miss, because a shot that hits a nearby enemy usually splashes the shooter too. The chosen rule removes the clearly bad shots (net-negative shots fall from 19.7% to 0%) while keeping most of the data and most of the hits.
 
-`run.command` is one `measure` command at one point of your row: `python scripts/benchmarks/reference/compare.py measure <row> --point <seq>x<batch>`, with no `--point` for a data-processing or tokenization row. For a largest-batch point, give the batch that `run` found, which the point's label in the block names. Run the command in a checkout of `base_commit` and in yours, each with its own `--root`: the last line of both starts with `REFERENCE_RESULT` and holds the same `batch_digests_sha256`. An `rl` or `weight-sync` row has no `measure`. `compare.py run <row>` prints the commands that start its rollout server and its launches, `compare.py rl` judges their results, and `run.command` is the trainer's launch line among those commands.
+**G. Our self-play settings against [SPIRAL](https://arxiv.org/abs/2506.24119) [[1]](https://arxiv.org/abs/2506.24119) and [GameSmith](https://arxiv.org/abs/2610.13995) [[2]](https://arxiv.org/abs/2610.13995)**
 
-A row runs its own config on both commits, and `compare.py` takes no override. So a change that needs a new config key shows in no row, because the base refuses the key and an edited row config gives no result block. Make such a change the default, or switch it on with a `HALO_` environment variable read through `halo/env.py`. Set the variable for the whole `run`, for example with `whitehalo shell --env HALO_<NAME>=1 -- <command>`, and put it in front of `run.command`. Both sides inherit it, and the base ignores a variable it does not read.
+"Not stated" means the source does not give the value. Where the SPIRAL paper and its released code differ, both are shown.
 
-The rest of the manifest comes from the kit's output:
+| Setting | SPIRAL | GameSmith | Ours |
+|---|---|---|---|
+| Model size | 4B base model (Qwen3-4B-Base) | Four models, from 4B to 9B (Qwen3-4B and 8B Base, Mistral-Nemo-Instruct, GLM-4-9B) | 3B base model (Ministral 3 3B Base) |
+| Games | 3 (TicTacToe, Kuhn Poker, Simple Negotiation) | 22 of 26 generated game families, many variants each | 1 game, played on 8 map types |
+| Opponent | The current model itself, live, in both seats | A copy of the current model with no gradient through it | The current model itself, same server, no frozen opponent |
+| Seats trained | Both | Both (gradients summed) | One seat per game; the opponent's replies are discarded. Each map is played twice, once from each seat |
+| Batch (moves per update) | 128 | 128 | 128 |
+| Optimizer steps per batch | 2 | Not stated | 2 |
+| Learning rate | 1e-6, constant | 1e-6 | 1e-6, constant, no warm-up |
+| KL term | None | None | None (clip range 0.2, as in both papers) |
+| Advantage baseline | Role-conditioned advantage estimation: a separate running average per game and per seat (decay 0.95) | A blend of the current batch mean for the same game variant and seat with a fitted prior, plus a per-move position value | No per-seat baseline: rewards are centred on the whole-batch mean, with no standard-deviation scaling, because both seats move at the same time. Groups with no spread are dropped |
+| Reward and draw value | Win +1, loss -1, draw 0 | Same terminal return, draw 0 | Win +1, loss -1, draw 0 |
+| Invalid-move handling | Offender -1.5, the other player +0.5, game ends (values from the code, not the paper) | Illegal move is penalised without stopping the engine; reward value not stated. A reply over the length limit gets -1.5 | Own invalid or cut-off reply -1.5 and the match ends; opponent +0.5; if both are invalid, both get -1.5. Cut-off replies are trained on, not masked |
+| Max tokens per reply | 8,192 in the paper, 4,096 in the released script | 16,384 | 4,096 |
+| Turns per game cap | 50 turns, a draw if reached | 50 turns | 25 rounds, a draw if reached |
+| Sampling temperature | 1.0 (top-p 1.0) | 1.0 (top-p 1.0) | 1.0 (top-p 1.0) |
+| Number of updates | 400 | 200 | 100 planned and run; the model at update 60 was shipped |
+| Prior SFT stage | None (starts from the base model) | Yes: fine-tuned first on 8,208 teacher self-play records | Yes: fine-tuned first on 2,180 filtered teacher moves (checkpoint at step 25 of a 207-step run) |
 
-| Field | What goes there |
-|---|---|
-| `result` | The `result:` block that `report` or `rl` prints, unchanged. A point that does not fit on both sides is named in its `conditions` and left out of its `points`. A data-processing or tokenization row's block has no `seed`, so keep the template's `seed: null` |
-| `artifacts` | `result.json`, copied into your checkout and committed |
-| `run.config` | The row's `config`, as `compare.py show <row>` prints it |
-| `run.gpus` | The row's trainer GPUs from `compare.py list`, plus the rollout server's for an `rl` or `weight-sync` row, which the row's notes name; 1 for a data-processing or tokenization row |
-| `run.hardware` | The GPU type that `gpu_name` in `result.json` names; a data-processing or tokenization row records none, so give the machine's |
-| `run.minutes` | How long `run.command` takes from an empty scratch root and HF cache, the model download and the data build included |
-| `optimization.dataset`, `subset` | The row's `dataset` from `compare.py show <row>`: its `id`, and its `config`, or its `split` where `config` is null |
-| `optimization.dataset_reason` | For a training row: it trains on the data of the recipe it derives from, which FineWeb's raw text cannot replace |
-| `extra.model` | The row's `model` ID from `compare.py show <row>` |
-| `extra.reference_row` | The row ID |
+*Where we deviate from SPIRAL*
 
-## How your work is recorded
+- One game on many maps instead of three different games, with a 3B model instead of 4B.
+- Both seats play simultaneously, so we use one whole-batch baseline instead of a separate running baseline per seat.
+- We start from a supervised fine-tuned model (teacher moves, filtered), while SPIRAL starts from the raw base model.
+- We run 100 updates, a quarter of SPIRAL's 400, with the same learning rate, so the total amount of training is much smaller.
+- Games are capped at 25 rounds instead of 50 turns.
+- Only one seat of each game is trained on; SPIRAL trains on both.
+- A both-invalid round is penalised for both players, a case SPIRAL's alternating-turn loop never has.
 
-The GitHub App copies every branch you have pushed to your private copy about every 30 minutes, and notes when it first saw each commit. That record shows who had a method first, so push as you go. A commit that sits only on your machine is not recorded.
+**H. How to reproduce**
 
-The App sends you nothing: no comment, no status, no receipt. Silence after a push is normal.
+| Step | What | Where |
+|---|---|---|
+| Code | The game, the training environment and all tools | Public fork of `whitecircle/halo`: https://github.com/C-K-Loan/halo, branch `ft-hf` (Halo v1.3.0 plus our code in `crater-live/`); branch `ft-mistral` holds the same code for the other track. |
+| Model | The shipped checkpoint (SFT 25 steps + self-play 60 updates) | `CKL/Ministral-3B-Armageddon-0.1`, folder `ckpt/step-0120` (https://huggingface.co/CKL/Ministral-3B-Armageddon-0.1/tree/main/ckpt/step-0120) |
+| 1. Teacher data | Generate the teacher's self-play games and apply the filter, or download the dataset | `cd crater-live && python3 -m crater15.dataset_gen run --go --per-type <N> --hard-usd <X> --max-usd <Y> --concurrency 8`, then `python3 -m crater15.export_n1 --mode sim` and `python3 -m crater15.cap_n1 --target 273` (needs `MISTRAL_API_KEY`; API sampling is not deterministic) / or download `sft_n1_273.jsonl` from https://huggingface.co/datasets/CKL/agent-armageddon-teacher-v1 (goes public at submission) into `crater-live/results/crater15_dataset/` |
+| 2. SFT | 25 steps on the teacher's moves | `bash crater-live/tools/train_stage.sh sft T2_sft competition/recipes/T2_sft.yaml <RUN_DIR_T2> - crater-live/results/crater15_dataset/sft_n1_273.jsonl`; config `competition/recipes/T2_sft.yaml`; keep `ckpt/checkpoint-25` |
+| 3. Self-play | 60 updates from the SFT checkpoint | `PARENT_CKPT=<RUN_DIR_T2>/ckpt/checkpoint-25 CUDA_VISIBLE_DEVICES=0,1 VLLM_CMD="vllm serve" bash crater-live/tools/train_stage.sh rl T4_selfplay competition/recipes/T4_selfplay.yaml <RUN_DIR_T4> <RUN_DIR_T2>`; config `competition/recipes/T4_selfplay.yaml`; the shipped model is `<RUN_DIR_T4>/ckpt/checkpoint-120` (update 60) |
+| 4. Evaluate | Score a model against the scripted bot on fresh maps, with a seed | `python3 crater-live/tools/eval_fresh.py --model <base or repo@folder> --seed <S>` (path confirmed: `crater-live/tools/eval_fresh.py`; `--fake` runs the whole path without a GPU) |
+| Expected result | 96 new maps for each of 3 seeds | Shipped model 0.193 (seeds 1 to 3), base 0.000 |
+| Hardware and time | See appendix D | 1 H100 for SFT, 2 H100 for self-play, any 24 GB GPU for evaluation |
 
-Three things keep the record complete:
+Seeds: training seeds 20261212 / 20261213 / 20261214 are fixed in `train_stage.sh`; evaluation seeds are `--seed 1`, `2`, `3`. Base: Halo v1.3.0 (competition base commit `db5cca3f`), trainer image `public.ecr.aws/whitecircle/halo:hopper-1.3.0`, vLLM 0.32.0; student `mistralai/Ministral-3-3B-Base-2512` at revision `6f9c4b12a95b139af68670a6713616b757923735`. First steps after a fresh checkout, from the repo root: `cp crater-live/halo-image/hopper-1.3.0/registry.py halo/environments/registry.py`, then `patch -p1 --no-backup-if-mismatch < crater-live/halo-image/patches/pr469_engine_view.patch`, then `export PYTHONPATH=$PWD:$PWD/crater-live HALO_DIR=$PWD`. Full steps: `crater-live/REPRODUCE.md`.
 
-- Work on `work`, or on any branch that starts from `competition`.
-- Keep the repository small. A file over 10 MB is left out of the copy, and the files you change should stay under 100 MB together. Link checkpoints and datasets; do not commit them.
-- Keep it to 50 branches at most. Past that, only the 50 with the newest commits are copied.
+**I. One reply of the submitted model** (round 1 of a fresh-map game, trimmed; [...] marks cuts)
 
-## Submit
+State given to the model: own worm A1 at x=90, HP 100; enemy B1 at x=45, HP 100; wind -9 (blows left); mine at x=65.
 
-Your submission is your final code in your public fork, with two files filled in:
+> Current state: Team A: worm A1 at x=90, HP=100. Team B: worm B1 at x=45, HP=100. Wind: -9 (blows left). Mines: x=65. [...]
+> Strategic goals: 1. Reduce the enemy worm's HP. 2. Preserve our own worm's HP. [...]
+> Let's verify: After walking left 12: x=78. Jumping left 8: x=70. Distance to enemy worm: 70-45=25. [...]
+> Calculating shot: From x=70, aim towards x=45: 25 columns to the left. [...] Power: High enough to reach 25 columns. Example: `bazooka angle=80 power=100` (since 100 is the max power)
+>
+> \boxed{walk=-12 jump=left bazooka angle=80 power=100}
 
-1. `competition/submission.yaml`, the manifest. The comments in the file say what goes in each field. Add no fields of your own: a key the file does not have makes the whole manifest unreadable. In your final commit, set `final_review: true`; section 7 of the file says which version is judged.
-2. `competition/SUBMISSION.md`, one page that says in words what you did, what you measured and how to reproduce it. It also names the branch of your public fork that holds the final code. To enter several tracks, hand in one branch per track, each with its own manifest and `competition/SUBMISSION.md`.
+Result: the shot exploded 0.9 columns from the enemy, 32 damage, none taken. The reply shows the typical pattern: the state is read correctly and the move is valid, but angle and power are chosen without a calculation; here the strong wind carried the shot onto the target.
 
-Before the cutoff:
+## Reproduce, third-party materials, platforms
 
-1. Publish your writeup, your public article about the project, on your HuggingFace Space or on Lovable, open without signing in, and put its address in `writeup`. The comment on `writeup` in the manifest lists what it covers.
-2. For a post-training track, make your HuggingFace model and datasets public, with cards that say they are for the White Circle Halo Competition. Post about the project on X with a link to your writeup, and put the post's address in `finetune.post`.
-3. If you skipped the fork at setup, run the setup script again. Then push the branch with your final code and the filled manifest to your public fork (`git push public <branch>`).
+**How to reproduce.** Evaluation of the public checkpoint (1 GPU, vLLM; 13 to 18 minutes per seed on an RTX 3090): `python3 crater-live/tools/eval_fresh.py --model CKL/Ministral-3B-Armageddon-0.1@ckpt/step-0120 --seed 1` (base: `--model base`; seeds 1, 2, 3). Training: SFT `bash crater-live/tools/train_stage.sh sft T2_sft competition/recipes/T2_sft.yaml <RUN_DIR_T2> - crater-live/results/crater15_dataset/sft_n1_273.jsonl` (keep checkpoint-25), then self-play `PARENT_CKPT=<RUN_DIR_T2>/ckpt/checkpoint-25 CUDA_VISIBLE_DEVICES=0,1 VLLM_CMD="vllm serve" bash crater-live/tools/train_stage.sh rl T4_selfplay competition/recipes/T4_selfplay.yaml <RUN_DIR_T4> <RUN_DIR_T2>` (submitted model = checkpoint-120), or on Modal `modal run crater-live/tools/modal_app.py::run_stage --stage T2_sft|T4_selfplay --run-id lineage1`. Configs: `competition/recipes/`. Every command, pin and seed: `crater-live/REPRODUCE.md`. The transfer and maths-QA items are private, so those two numbers cannot be re-run by others.
 
-Push well before 11:59 PM CET on Dec 10, and push nothing after it, to GitHub or to HuggingFace. The date written in a commit does not count.
+**Third-party materials.** Models: `mistralai/Ministral-3-3B-Base-2512` @ `6f9c4b12a95b139af68670a6713616b757923735` (Apache 2.0, student); Mistral Small 4 (`mistral-small-2603`, reasoning off, via the Mistral AI API, teacher). Data: our own teacher set `CKL/agent-armageddon-teacher-v1`; evaluation items from 12 public benchmarks (Appendix C), evaluation only. Software: Halo 1.3.0 (images `public.ecr.aws/whitecircle/halo:hopper-1.3.0` and `...:vllm-0.32.0-1.3.0`), vLLM 0.32.0, mistral_common 1.13.1, reasoning-gym 0.1.25. Methods: SPIRAL [[1]](https://arxiv.org/abs/2506.24119) and GameSmith [[2]](https://arxiv.org/abs/2610.13995) (hyperparameters, Appendix G).
 
-Nothing checks the manifest for you while the competition runs. Read it once more before the cutoff: a misspelled track ID or a field of the wrong type is found only when we judge.
+**Platforms used.** Modal: all training, 1 H100 for SFT and 2 H100 (trainer + vLLM rollout server) for self-play, through Halo 1.3.0; about 195 of 230 USD of credit for the whole project (the submitted model alone about 45 to 50 USD for a minimal rerun). Mistral AI API: teacher data, about 17 USD. White Circle: offline judging of the reasoning traces, 12 plain-language policies on saved replies of the base and the submitted model through Halo's White Circle integration (US region, about 1,100 judge calls); results in the Results table and the chart Judged by White Circle policies. The judging was done after training on evaluation replies and was not used as a training reward. Hugging Face Hub and Spaces: checkpoints, datasets, the play Space `CKL/agent-armageddon-play` and the report Space `CKL/agent-armageddon-report`. GitHub: code. Own RTX 3090: all evaluation. Claude Code: coding and orchestration.
 
-## Rules in short
+## References
 
-- Keep your private copy private until the results are out, and add only your team as collaborators. A team is one to four accepted participants.
-- No secrets in the repository or its history.
-- Credit other people's published work in `builds_on`. You are scored on what you add.
-- Share code inside your team only. Discussing ideas in public is fine.
-- Found a loophole in a benchmark or a rule? Do not use it. Report it privately to halo@whitecircle.ai.
-- Any attempt to prompt-inject or manipulate the reviewers, human or automated, disqualifies the participant, with no appeal.
-- Public code and a public writeup are conditions for a prize.
+[1] [SPIRAL: Self-Play on Zero-Sum Games Incentivizes Reasoning via Multi-Agent Multi-Turn Reinforcement Learning](https://arxiv.org/abs/2506.24119)
 
-## Coding agents
+[2] [GameSmith: Scaling Zero-Sum Self-Play with Synthesised Games](https://arxiv.org/abs/2610.13995)
 
-Agents and your own harnesses are welcome. Make your agent read [AGENTS.md](AGENTS.md) first: it checks your setup, asks you to confirm the rules, shows the agent around Halo, keeps the manifest and `competition/SUBMISSION.md` true, and refuses what would disqualify you. [CLAUDE.md](CLAUDE.md) is the rulebook for working in Halo's code.
+[3] [Play to Generalize: Learning to Reason Through Game Play](https://arxiv.org/abs/2506.08011)
 
-Some tracks judge how you worked with agents. Keep your session files: they are your trajectories, and the manifest's `trajectories` field says how to attach them with secrets removed.
+[4] [REASONING GYM: Reasoning Environments for Reinforcement Learning with Verifiable Rewards](https://arxiv.org/abs/2505.24760)
 
-## Help
+[5] [Stratagem: Learning Transferable Reasoning via Trajectory-Modulated Game Self-Play](https://arxiv.org/abs/2604.17696)
 
-A bug in Halo, or a question about how Halo works, goes in an [issue](https://github.com/whitecircle/halo/issues/new/choose) on `whitecircle/halo`: tick the Halo Competition box at the top, and include the Halo commit, the GPU, the exact command, the config and `<output_dir>/log/run.log`. Questions about the rules go to halo@whitecircle.ai.
+[6] [Enigmata: Scaling Logical Reasoning in Large Language Models with Synthetic Verifiable Puzzles](https://arxiv.org/abs/2505.19914)
 
-## Halo
+[7] [Solving Physics Olympiad via Reinforcement Learning on Physics Simulators](https://arxiv.org/abs/2604.11805)
 
-Halo is an open-source framework built by [White Circle](https://whitecircle.com) for training large language and multimodal models: pre-training, SFT, preference optimization and asynchronous multi-turn RL, on one GPU or across nodes. The full README, with the benchmarks and the design, is on [`main`](https://github.com/whitecircle/halo#readme).
+[8] [MARSHAL: Incentivizing Multi-Agent Reasoning via Self-Play with Strategic LLMs](https://arxiv.org/abs/2510.15414)
 
-- **2026-12-01 — Halo 1.3.0.** The release this branch starts from, on Transformers 5.24.1 ([release notes](https://github.com/whitecircle/halo/releases/tag/v1.3.0)).
+[9] [Do Small Language Models Learn to Negotiate? A Controlled Scaling Study of RL-Trained Sellers](https://arxiv.org/abs/2610.06204)
 
-Documentation: [human-docs/](human-docs/README.md) is the guide for people, and [agent-docs/](agent-docs/README.md) is the detailed reference. Recipes are under [examples/](examples/).
+[10] [GlyphBench: A Playground for Language-Model Reinforcement Learning](https://arxiv.org/abs/2609.34214)
 
-## License
+[11] [GameTalk: Training LLMs for Strategic Conversation](https://arxiv.org/abs/2601.16276)
 
-Changes to Halo are under the [Halo License](LICENSE). Code that is separate from Halo, such as your training scripts, data pipelines and evals, is under Apache-2.0. A trained model follows the license of its base model. The [Competition Terms](https://whitecircle.com/halo/competition/terms.md) have the details.
+[12] [Ministral 3](https://arxiv.org/abs/2601.08584)

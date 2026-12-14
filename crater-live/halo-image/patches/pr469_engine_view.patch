@@ -1,0 +1,98 @@
+diff --git a/halo/environments/episodes/episode_scoring.py b/halo/environments/episodes/episode_scoring.py
+index bb1c824ba5..17635483aa 100644
+--- a/halo/environments/episodes/episode_scoring.py
++++ b/halo/environments/episodes/episode_scoring.py
+@@ -177,8 +177,9 @@ def _reward_metrics(self, trajectory: Trajectory) -> dict[str, float]:
+         return metrics
+ 
+     def _settle_grade(self, trajectory: Trajectory, context: dict[str, Any] | None) -> None:
+-        """Price the environment's side of the reward into ``reward_components``."""
+-        grade = self._grade_episode(trajectory, context)
++        """Price the environment's side of the reward into ``reward_components``. The grade reads the row's context from
++        reset with the step's keys over it, so a step context carrying only turn metadata never hides its ``answer``."""
++        grade = self._grade_episode(trajectory, {**(trajectory.info.get(CONTEXT_KEY) or {}), **(context or {})})
+         if not isinstance(grade, EpisodeGrade):
+             raise TypeError(
+                 f"{type(self).__name__}._grade_episode must return an EpisodeGrade, got {type(grade).__name__}"
+diff --git a/halo/environments/episodes/messages.py b/halo/environments/episodes/messages.py
+index aa1997e5db..2ae5ebf810 100644
+--- a/halo/environments/episodes/messages.py
++++ b/halo/environments/episodes/messages.py
+@@ -137,13 +137,51 @@ def tool(cls, content: str, tool_call_id: str, name: str) -> "Message":
+         return cls(role="tool", content=content, tool_call_id=tool_call_id, name=name)
+ 
+ 
+-def engine_view(messages: Sequence[Message], carry_reasoning: bool) -> list[Message]:
+-    """Every message's visible text and, with ``carry_reasoning``, the last assistant turn's reasoning, so a request
+-    grows by at most one turn's reasoning. The rollout observation and the trainer's re-render both use this."""
++def is_silent_turn(message: Message, carried: bool) -> bool:
++    """A cut or empty turn that shows the engine nothing: no visible text, no tool call, and no reasoning, or reasoning
++    the view does not carry (``carried``)."""
++    return (
++        (message.truncated or message.empty)
++        and not message.content.strip()
++        and not message.tool_calls
++        and not (carried and message.thinking)
++    )
++
++
++def _shown_turns(messages: Sequence[Message], carry_reasoning: bool) -> list[tuple[Message, bool]]:
++    """The messages the engine reads, each with whether its reasoning is carried. A silent turn is left out, since a
++    strict chat template (Mistral's) refuses an empty assistant message; a nudge that then follows a user turn joins
++    it, for alternating templates."""
+     last = max((i for i, m in enumerate(messages) if m.role == "assistant"), default=None)
++    shown: list[tuple[Message, bool]] = []
++    left_out = False
++    for i, message in enumerate(messages):
++        carried = carry_reasoning and i == last
++        if is_silent_turn(message, carried):
++            left_out = True
++            continue
++        previous = shown[-1][0] if shown else None
++        if left_out and message.role == "user" and previous is not None and previous.role == "user":
++            shown[-1] = (replace(previous, content=f"{previous.content}\n\n{message.content}"), False)
++        else:
++            shown.append((message, carried))
++        left_out = False
++    return shown
++
++
++def shown_messages(messages: Sequence[Message]) -> list[Message]:
++    """The messages every request after a turn's own retry shows, each with its reasoning left for the template to
++    place: what one render of the whole trajectory trains its turns after."""
++    return [message for message, _carried in _shown_turns(messages, carry_reasoning=False)]
++
++
++def engine_view(messages: Sequence[Message], carry_reasoning: bool) -> list[Message]:
++    """Every shown message's visible text and, with ``carry_reasoning``, the last assistant turn's reasoning, so a
++    request grows by at most one turn's reasoning. The rollout observation and the trainer's re-render both use this;
++    the trajectory keeps every turn the view leaves out."""
+     return [
+-        m if m.thinking is None or (carry_reasoning and i == last) else replace(m, thinking=None)
+-        for i, m in enumerate(messages)
++        message if message.thinking is None or carried else replace(message, thinking=None)
++        for message, carried in _shown_turns(messages, carry_reasoning)
+     ]
+ 
+ 
+diff --git a/halo/trainers/grpo/environmental/trajectory_tokenize.py b/halo/trainers/grpo/environmental/trajectory_tokenize.py
+index 89215719d0..35ce3cb3db 100644
+--- a/halo/trainers/grpo/environmental/trajectory_tokenize.py
++++ b/halo/trainers/grpo/environmental/trajectory_tokenize.py
+@@ -15,6 +15,7 @@
+     EPISODE_INVALID_KEY,
+     EPISODE_INVALID_REASON_KEY,
+ )
++from halo.environments.episodes.messages import shown_messages
+ from halo.environments.registry import build_environment
+ from halo.environments.rollout_config import VLLM_BACKEND
+ from halo.environments.rollouts.episode_loop import RolloutResult
+@@ -236,7 +237,7 @@ def _sampled_turn_row(self, message, prompt_ids: list[int]) -> TurnRow:
+     def _tokenize_trajectory(self, result: RolloutResult) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+         """The mask is 0 on env-injected tokens and untrainable turns, whose re-render is not what the engine emitted
+         (a cut turn comes back closed by template tokens)."""
+-        messages = result.trajectory.messages if result.trajectory else []
++        messages = shown_messages(result.trajectory.messages) if result.trajectory else []
+         first_assistant_idx = next((i for i, m in enumerate(messages) if m.role == "assistant"), None)
+         if first_assistant_idx is None:
+             return self._masked_trajectory_tensors()

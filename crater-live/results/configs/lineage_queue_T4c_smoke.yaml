@@ -1,0 +1,13 @@
+# T4c = HP-shaped self-play (crater_p1_hp) from T2 STEP 25, own workdir W_T4C. Cap 20 USD for the first 20 updates; the watcher stops after update 20 (checkpoint-40) unless released.
+run_id: lineage1
+lineage: crater1-modal-T4c
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+notify_cmd: "echo NOTIFY {message}"
+stages:
+  - name: T4c_smoke_hp
+    kind: train
+    gpus: 2
+    est_hours: 0.45              # cap 20 USD = 2.1 h x 9.5; binding stop = in-container ledger (STAGE_CAP_H 2.1) + AUTHORISED usd_cap 20
+    max_attempts: 1
+    cmd: "modal run --detach {home}/Agent/career/workspace/crater/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"

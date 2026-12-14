@@ -1,0 +1,107 @@
+{
+ "seed": "20261206",
+ "rule": "numeric or multiple-choice only; proportional to eligible pool size",
+ "sources": {
+  "JEEBench-physics": {
+   "repo": "daman1209arora/jeebench",
+   "commit": "d070d1113c",
+   "file": "test.json",
+   "licence": "mit (HF card)",
+   "sha256": "c9e46ee7585ff83711e89f18e067ee447c88c08602f837b328c5a169c3011de0",
+   "bytes": 374599,
+   "local": "cache/jeebench_test.json",
+   "eligible_pool": 123,
+   "eligible_by_type": {
+    "mcq": 27,
+    "mcq-multi": 41,
+    "numeric": 55
+   },
+   "allocated": 50,
+   "sampled_by_type": {
+    "mcq-multi": 21,
+    "numeric": 18,
+    "mcq": 11
+   },
+   "total_items": 123,
+   "excluded_by_type": {}
+  },
+  "PHYSICS-en": {
+   "repo": "desimfj/PHYSICS",
+   "commit": "6479757368",
+   "file": "data/test.jsonl",
+   "licence": "mit (HF card)",
+   "sha256": "096b4d7f73d3674fdbccc3f4f915e939df3bd5ce7aa6276f5bba386195ea51fc",
+   "bytes": 3216425,
+   "local": "cache/physics_test.jsonl",
+   "eligible_pool": 313,
+   "eligible_by_type": {
+    "numeric": 266,
+    "mcq": 45,
+    "mcq-multi": 2
+   },
+   "allocated": 128,
+   "sampled_by_type": {
+    "numeric": 107,
+    "mcq": 21
+   },
+   "total_items": 1000,
+   "excluded_by_type": {
+    "multi-part": 364,
+    "numerical but symbolic": 31,
+    "expression": 233,
+    "equation": 40,
+    "open-end": 11,
+    "t/f": 5,
+    "mcq unparsable": 1,
+    "interval": 2
+   }
+  },
+  "OlympiadBench-physics": {
+   "repo": "Hothan/OlympiadBench",
+   "commit": "91184b5213",
+   "file": "OlympiadBench/OE_TO_physics_en_COMP/OE_TO_physics_en_COMP.parquet",
+   "licence": "apache-2.0 (HF card)",
+   "sha256": "69c45e28ff9d8cf2e385d1b298e9ef2264dfa83755cac956d3e3e7b37e4ce4f6",
+   "bytes": 337513,
+   "local": "cache/olympiad_oe_to_physics_en_comp.parquet",
+   "eligible_pool": 101,
+   "eligible_by_type": {
+    "numeric": 101
+   },
+   "allocated": 41,
+   "sampled_by_type": {
+    "numeric": 41
+   },
+   "total_items": 236,
+   "excluded_by_type": {
+    "numerical but symbolic/unparsed": 3,
+    "expression": 114,
+    "equation": 3,
+    "multiple-answer flag": 9,
+    "multi-part": 3,
+    "expression,numerical": 1,
+    "numerical,expression": 1,
+    "equation,numerical": 1
+   }
+  },
+  "IPhO": {
+   "repo": "asatpath/Sim2Reason-Data",
+   "commit": "5b4039c6b6",
+   "file": "ipho_numeric_validation.parquet",
+   "licence": "NONE declared on the HF dataset; underlying IPhO problems are (c) the IPhO organisers; the 77-item filter is Sim2Reason's",
+   "sha256": "bebf6a568f4b4e8a620cd7c63b6aa359b72b44ac38e2fdde5500f1a7f7c41b1c",
+   "bytes": 64862,
+   "local": "cache/ipho_numeric_validation.parquet",
+   "eligible_pool": 77,
+   "eligible_by_type": {
+    "numeric": 77
+   },
+   "allocated": 31,
+   "sampled_by_type": {
+    "numeric": 31
+   },
+   "total_items": 77,
+   "excluded_by_type": {}
+  }
+ }
+}

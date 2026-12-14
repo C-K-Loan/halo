@@ -12,12 +12,15 @@ import torch.nn.functional as F
 from accelerate.utils import gather
 from trl.trainer.utils import pad
 
+from halo.callbacks.run_tables import RunTables, RunTablesCallback, build_run_tables
 from halo.diagnostics.phase_timers import Phase
 from halo.environments.episodes.candidate_logprobs import NO_CANDIDATE_ID, NO_CANDIDATE_LOGP
 from halo.environments.episodes.episode_keys import EPISODE_INVALID_REASON_KEY, solve_verdict
 from halo.environments.rollouts.episode_loop import RolloutResult
 from halo.runtime.consensus import DeferredRankFailure, rank_max, reject_across_ranks
 from halo.runtime.ranks import is_global_main_process
+from halo.trainers.grpo.environmental.moves_per_update import cut_rows, cut_seed
+from halo.trainers.grpo.environmental.persample_rows import build_rl_rows, group_means
 from halo.trainers.grpo.environmental.rollout_metrics import group_solve_counts
 from halo.trainers.grpo.environmental.rollout_routing import RolloutRouting, RowsReplay
 from halo.trainers.grpo.environmental.trajectory_tokenize import TurnRow, single_trajectory_row
@@ -176,6 +179,9 @@ class StepBatchMixin:
     _zero_gradient_rounds = 0
     _policy_gradient_seen = False
     _empty_rollout_steps = 0
+    _run_tables: RunTables | None = None
+    _moves_target: int | None = None  # moves_per_update, set at construction
+    _moves_collect_stats: dict | None = None  # the collection's episodes and blocks, set by the trainer each update
 
     def _build_training_tensors(
         self,
@@ -214,6 +220,8 @@ class StepBatchMixin:
             scores = self._score_step(step, batch_rows, rollout_routing, engine_logps, mode, plan)
 
         num_generations = self.num_generations if mode == "train" else self.num_generations_eval
+        if self._moves_target and mode == "train":
+            num_generations = len(rollout_results)  # moves_per_update: one group per update, whatever its size
         episode_state, traj_advantages, local_advantages = self._step_advantages(
             rewards, batch_rows, num_padding, num_generations, mode
         )
@@ -243,6 +251,17 @@ class StepBatchMixin:
             mode,
         )
 
+        self._log_persample_rows(
+            batch_rows,
+            step,
+            rewards,
+            episode_state,
+            tool_mask,
+            completion_mask,
+            local_advantages,
+            num_generations,
+            mode,
+        )
         result = {
             "prompt_ids": step.prompt_ids,
             "prompt_mask": step.prompt_mask,
@@ -273,11 +292,40 @@ class StepBatchMixin:
         """One row per assistant turn under ``train_on_sampled_tokens``, else one re-rendered row, and one inert row
         per padding trajectory."""
         padding = [single_trajectory_row(self._masked_trajectory_tensors())] * num_padding
-        per_trajectory = self._tokenize_step_rows(rollout_results) + padding
+        tokenized = self._tokenize_step_rows(rollout_results)
+        if self._moves_target and self.model.training:
+            tokenized = self._cut_to_moves(rollout_results, tokenized)
+        per_trajectory = tokenized + padding
         host_rows = [row for turn_rows in per_trajectory for row in turn_rows]
         self._record_rows_without_candidates(host_rows)
         rows = [_row_on_device(row, device) for row in host_rows]
         return rows, [len(turn_rows) for turn_rows in per_trajectory]
+
+    def _cut_to_moves(self, rollout_results: list[RolloutResult], tokenized: list[list[TurnRow]]) -> list[list[TurnRow]]:
+        """``moves_per_update``: a seeded random pick of exactly that many per-reply rows over all collected games. Runs
+        after the rewards exist per trajectory (the advantages, computed later on them, keep whole games) and before
+        batching and padding; an episode that does not count toward the baseline gives no move. The rows it drops never
+        reach the batch, so they are not in the per-sample log."""
+        usable = [rows if r.counts_toward_baseline else [] for r, rows in zip(rollout_results, tokenized, strict=True)]
+        kept, stats = cut_rows(
+            usable, lambda row: bool(row.loss_mask.any()), self._moves_target, cut_seed(self.args.seed, self.state.global_step)
+        )
+        if stats.kept < self._moves_target:
+            logger.warning(f"moves_per_update={self._moves_target}: only {stats.kept} rows are moves after tokenizing")
+        collected = self._moves_collect_stats or {}
+        note = {
+            "moves_target": self._moves_target,
+            "moves_episodes_collected": len(rollout_results),
+            "moves_blocks": collected.get("blocks", 1),
+            "moves_collected": stats.moves,
+            "moves_kept": stats.kept,
+            "moves_dropped_by_cut": stats.dropped,
+        }
+        for key, value in note.items():
+            self._metrics["train"][f"moves/{key}"].append(float(value))
+        if self._run_tables is not None:
+            self._run_tables.note_update(int(self.state.global_step) + 1, note)
+        return kept
 
     def _record_rows_without_candidates(self, rows: list[TurnRow]) -> None:
         """Under ``score_centering_top_k`` a host row that trains any token needs the candidates the engine was asked
@@ -540,7 +588,61 @@ class StepBatchMixin:
         if maxrl and mode == "train":
             zero_mean = maxrl_zero_mean_groups(rewards, num_generations, valid_mask=valid)
             self._world_metrics.fraction(MAXRL_ZERO_MEAN_GROUP_FRAC_KEY, zero_mean.sum(), zero_mean.numel())
+        if self._moves_target and mode == "train":
+            self._log_group_mean(rewards, valid)
         return episode_state, traj_advantages, rows.to_rows(traj_advantages)
+
+    def _log_group_mean(self, rewards: torch.Tensor, valid: torch.Tensor) -> None:
+        """The one whole-batch group's baseline (mean reward of its valid episodes): 0 for a batch of decided games."""
+        mean = float(rewards[valid].mean()) if bool(valid.any()) else 0.0
+        self._metrics["train"]["moves/group_mean_reward"].append(mean)
+        if self._run_tables is not None:
+            self._run_tables.note_update(int(self.state.global_step) + 1, {"group_mean_reward": mean})
+
+    def _configure_step_logs(self) -> None:
+        """Builds the run tables the config or ``HALO_PERSAMPLE_LOG`` switch on."""
+        self._run_tables = build_run_tables(
+            self.args.output_dir, "rl", enabled=self.async_config.persample_log or None
+        )
+        if self._run_tables is not None:
+            self.add_callback(RunTablesCallback(self._run_tables))
+
+    def _log_persample_rows(
+        self,
+        rows: TrajectoryRowMap,
+        step: StepRows,
+        rewards: torch.Tensor,
+        episode_state: torch.Tensor,
+        tool_mask: torch.Tensor,
+        completion_mask: torch.Tensor,
+        advantages: torch.Tensor,
+        num_generations: int,
+        mode: str,
+    ) -> None:
+        """Rank-local, no collective, never raises: a failure is logged and the step goes on."""
+        if self._run_tables is None or mode != "train":
+            return
+        with self._run_tables.failures.guard("per-sample impact rows"):
+            loss_tokens = (tool_mask.bool() & completion_mask.bool()).sum(dim=1)
+            row_adv = advantages.reshape(advantages.size(0), -1)[:, 0]
+            device = rewards.device
+            packed = torch.stack(
+                [row_adv.float(), loss_tokens.float(), rows.traj_row_ids(device).float(), step.negative_only.float()]
+            ).cpu()
+            adv, tokens, episodes, cut = (v.tolist() for v in packed)
+            episode_rewards = rewards.tolist()
+            baselines = group_means(episode_rewards, (episode_state == 1).tolist(), num_generations)
+            rows_out = build_rl_rows(
+                advantages=adv,
+                loss_tokens=[int(t) for t in tokens],
+                episode_ids=[int(e) for e in episodes],
+                rollout_results=rows.rollout_results,
+                rewards=episode_rewards,
+                cut_rows=[bool(c) for c in cut],
+                baselines=baselines,
+                group_size=num_generations,
+            )
+            self._run_tables.write_persample(int(self.state.global_step) + 1, rows_out)
 
     def _track_empty_rollout_step(self, rollout_results: list[RolloutResult], gathered_valid: torch.Tensor) -> None:
         """Warn on a step where no episode in the world survived, and raise on the :data:`EMPTY_ROLLOUT_STEP_LIMIT`-th

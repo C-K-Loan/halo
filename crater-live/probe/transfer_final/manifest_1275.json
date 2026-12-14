@@ -1,0 +1,211 @@
+{
+ "set": "crater-eval-1275",
+ "seed": "20261206",
+ "construction": "items_A.jsonl minus adjust_1275.json drop_ids.GSM8K (25) + items_B.jsonl + items_C.jsonl; A and B are unedited",
+ "total_items": 1275,
+ "total_generations": 1765,
+ "card_29": {
+  "items": 1275,
+  "generations": 1765
+ },
+ "per_dataset": {
+  "MATH-500": {
+   "tier": "Maths",
+   "items": 250,
+   "k": 1,
+   "generations": 250,
+   "files": {
+    "A": 200,
+    "C": 50
+   },
+   "card_29_items": 250,
+   "matches_card": true,
+   "licence": "MIT (MATH; HuggingFaceH4/MATH-500 card has none)"
+  },
+  "GSM8K": {
+   "tier": "Maths",
+   "items": 125,
+   "k": 1,
+   "generations": 125,
+   "files": {
+    "A": 125
+   },
+   "card_29_items": 125,
+   "matches_card": true,
+   "licence": "MIT"
+  },
+  "MMLU-Pro": {
+   "tier": "General",
+   "items": 80,
+   "k": 1,
+   "generations": 80,
+   "files": {
+    "A": 80
+   },
+   "card_29_items": 80,
+   "matches_card": true,
+   "licence": "MIT (TIGER-Lab card)"
+  },
+  "AMC23": {
+   "tier": "Maths",
+   "items": 40,
+   "k": 8,
+   "generations": 320,
+   "files": {
+    "A": 40
+   },
+   "card_29_items": 40,
+   "matches_card": true,
+   "licence": "none declared (AoPS problems)"
+  },
+  "AIME24": {
+   "tier": "Maths",
+   "items": 30,
+   "k": 8,
+   "generations": 240,
+   "files": {
+    "A": 30
+   },
+   "card_29_items": 30,
+   "matches_card": true,
+   "licence": "none declared (AoPS problems)"
+  },
+  "JEEBench-physics": {
+   "tier": "Physics",
+   "items": 50,
+   "k": 1,
+   "generations": 50,
+   "files": {
+    "B": 50
+   },
+   "card_29_items": 50,
+   "matches_card": true,
+   "licence": "MIT card; exam questions (c) JEE organisers: ids only"
+  },
+  "PHYSICS-en": {
+   "tier": "Physics",
+   "items": 128,
+   "k": 1,
+   "generations": 128,
+   "files": {
+    "B": 128
+   },
+   "card_29_items": 128,
+   "matches_card": true,
+   "licence": "MIT (desimfj/PHYSICS card)"
+  },
+  "OlympiadBench-physics": {
+   "tier": "Physics",
+   "items": 41,
+   "k": 1,
+   "generations": 41,
+   "files": {
+    "B": 41
+   },
+   "card_29_items": 41,
+   "matches_card": true,
+   "licence": "Apache-2.0 (card)"
+  },
+  "IPhO": {
+   "tier": "Physics",
+   "items": 31,
+   "k": 1,
+   "generations": 31,
+   "files": {
+    "B": 31
+   },
+   "card_29_items": 31,
+   "matches_card": true,
+   "licence": "none declared; (c) IPhO organisers: ids only"
+  },
+  "Reasoning-Gym": {
+   "tier": "Near transfer",
+   "items": 250,
+   "k": 1,
+   "generations": 250,
+   "files": {
+    "C": 250
+   },
+   "card_29_items": 250,
+   "matches_card": true,
+   "licence": "Apache-2.0 (reasoning-gym 0.1.25, procedural: items are regenerable from seed)"
+  },
+  "SpatialEval-text": {
+   "tier": "Near transfer",
+   "items": 125,
+   "k": 1,
+   "generations": 125,
+   "files": {
+    "C": 125
+   },
+   "card_29_items": 125,
+   "matches_card": true,
+   "licence": "NONE declared on card or code repo: ids only, never public plaintext"
+  },
+  "ACPBench": {
+   "tier": "Near transfer",
+   "items": 125,
+   "k": 1,
+   "generations": 125,
+   "files": {
+    "C": 125
+   },
+   "card_29_items": 125,
+   "matches_card": true,
+   "licence": "CDLA-Permissive-2.0 (dataset card)"
+  }
+ },
+ "per_tier": {
+  "Maths": {
+   "items": 445,
+   "generations": 935
+  },
+  "General": {
+   "items": 80,
+   "generations": 80
+  },
+  "Physics": {
+   "items": 250,
+   "generations": 250
+  },
+  "Near transfer": {
+   "items": 500,
+   "generations": 500
+  }
+ },
+ "built_subset_750": {
+  "files": [
+   "items_A.jsonl",
+   "items_B.jsonl"
+  ],
+  "items": 750,
+  "generations": 1240
+ },
+ "files": {
+  "items_A.jsonl": {
+   "sha256": "7761087fc44c081d4419bc7bfb2391aa667ec63ba31ad208ccb3b0fa092e527b",
+   "items": 500
+  },
+  "items_B.jsonl": {
+   "sha256": "24a3851bf5322266175f81e09dc4d59f2a87f91f8d76ab9c834c12794cab57dd",
+   "items": 250
+  },
+  "items_C.jsonl": {
+   "sha256": "48ccf7e0958797723ec26cace886a76226f60df402f96e084a3916e6c2a2f405",
+   "items": 550
+  },
+  "adjust_1275.json": {
+   "sha256": "05ba3cde60bdbcaeb41c804070b9519df527a4e3c12b2465de6407c87dd65fc3",
+   "items": null
+  },
+  "ids_C.json": {
+   "sha256": "f1921b246fa0c61349311dda36ebaa9506a2be3f2a64f28545326cb3ab8480bb",
+   "items": null
+  },
+  "sources_C.json": {
+   "sha256": "3cf1526af373a9a33b17741af49e5107e17f18a071c9723b1ccf936ed44ad90f",
+   "items": null
+  }
+ },
+ "private": "items_*.jsonl and cache/ are local only (PRIVATE_FILES); IPhO, JEEBench, SpatialEval ship as ids only"
+}

@@ -9,7 +9,7 @@ from functools import cached_property
 
 import torch
 
-from halo.environments.episodes.episode_keys import REWARD_COMPONENTS_KEY
+from halo.environments.episodes.episode_keys import EPISODE_INVALID_KEY, REWARD_COMPONENTS_KEY
 from halo.environments.episodes.messages import Trajectory
 from halo.environments.episodes.reasoning_effort import EpisodeEffort, efforts_by_level, has_thinking_cap
 from halo.environments.rollout_config import SGLANG_BACKEND, find_reasoning_end_ids
@@ -18,6 +18,7 @@ from halo.environments.rollouts.episode_loop import RolloutResult
 from halo.models.introspection.config_access import config_model_types
 from halo.models.introspection.unwrapping import unwrap_framework_wrappers
 from halo.rewards.terms import OBJECTIVE_REWARD_KEY
+from halo.trainers.grpo.environmental.reward_shuffle import maybe_shuffle
 from halo.runtime.ranks import is_global_main_process
 from halo.weight_sync.registry import resolve_weight_sync_client
 
@@ -131,6 +132,12 @@ class ReasoningBudgetMixin:
         with no budget pays neither, the floor only a baseline episode that earned no objective (a solve pays nothing),
         and a training episode whose group earned no objective neither, unless ``reasoning_terms_in_failed_groups``."""
         rewards = torch.tensor([r.total_reward for r in rollout_results], device=device, dtype=torch.float32)
+        infos = [r.trajectory.info if r.trajectory is not None else None for r in rollout_results]
+        shuffled, report = maybe_shuffle(rewards.tolist(), infos, [bool(i and i.get(EPISODE_INVALID_KEY)) for i in infos], self.num_generations, int(self.state.global_step), mode == "train")
+        if report is not None:       # opt-in placebo (environment reward_mode="shuffle"): the real rewards permuted within each group of num_generations
+            rewards = torch.tensor(shuffled, device=device, dtype=torch.float32)
+            self._world_metrics.fraction("placebo/shuffle_changed_frac", int(round(report["changed_frac"] * report["samples"])), int(report["samples"]))
+            self._world_metrics.fraction("placebo/shuffle_equal_group_frac", int(round(report["equal_group_frac"] * report["groups"])), int(report["groups"]))
         cfg = self.async_config
         price_on, floor_on = self._reasoning_price_on, cfg.reasoning_floor > 0
         if price_on or floor_on or self._carry_reasoning:

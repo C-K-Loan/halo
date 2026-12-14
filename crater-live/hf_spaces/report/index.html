@@ -1,0 +1,1163 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Training a 3B model to play on par with its 119B teacher at a Worms Armageddon style game (SFT + self-play GRPO) for 45$</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:15px/1.55 system-ui,sans-serif;margin:0;background:#0f131c;color:#e3e6ee}
+header{padding:22px 28px;background:#131824;border-bottom:1px solid #262d3d}
+header .lead{margin:6px 0 0;color:#8a93a6;font-size:14px}header h1{margin:0;font-size:22px;line-height:1.3;max-width:1100px;color:#f2f4f8}
+.wrap{display:flex;align-items:flex-start}
+nav.toc2{position:sticky;top:0;align-self:flex-start;width:190px;flex:none;height:100vh;box-sizing:border-box;padding:18px 14px;background:#111620;border-right:1px solid #262d3d;overflow-y:auto}
+#play .prow{display:flex;gap:18px;align-items:flex-start}#play .prow iframe{flex:1;min-width:0}#play .prow img.hdr{margin-top:8px;width:260px;flex:none;height:auto;border-radius:12px;border:1px solid #262d3d}
+nav.toc2 ol{list-style:none;margin:0;padding:0;counter-reset:n}
+nav.toc2 li{counter-increment:n;margin:2px 0}
+nav.toc2 a{display:block;padding:7px 10px;border-radius:6px;color:#f59e5b;text-decoration:none;font-weight:600}
+nav.toc2 a:before{content:counter(n) ". ";color:#8a93a6;font-weight:500}
+nav.toc2 a:hover,nav.toc2 a.on{background:#1e2535}
+main{flex:1;min-width:0}
+.gpub{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 8px 1px 6px;border-radius:999px;background:#1f2430;border:1px solid #3a4152;color:#f3f4f6;font-size:11px;font-weight:600;vertical-align:1px}.gpub svg{display:block}
+@media(max-width:900px){#play .prow{flex-direction:column}#play .prow img.hdr{width:100%;max-width:340px}}
+@media(max-width:760px){.wrap{display:block}nav.toc2{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid #262d3d}nav.toc2 ol{display:flex;flex-wrap:wrap;gap:4px}}
+section{padding:4px 28px;max-width:none;margin:0}
+p{margin:6px 0}ol,ul{margin:4px 0;padding-left:24px}li{margin:2px 0}hr{margin:6px 0;border:0;border-top:1px solid #262d3d}
+h2{margin:6px 0 4px;color:#f2f4f8}p.note{margin:0 0 10px;color:#8a93a6}
+iframe{width:100%;border:1px solid #262d3d;background:#0f131c;border-radius:8px;margin:8px 0;color-scheme:dark}
+iframe:not([src*="hf.space"]){filter:invert(.9) hue-rotate(180deg)}
+a{color:#f59e5b}
+strong,b{color:#f2f4f8}
+table{border-collapse:collapse;background:transparent;font-size:13px;display:block;width:max-content;overflow-x:auto;max-width:100%;margin:8px 0}
+td{background:#151a26}
+th,td{border:1px solid #262d3d;padding:5px 9px;text-align:left;vertical-align:top}th{background:#1b2130;color:#f2f4f8}
+td code,code{font-size:12px;background:#1b2130;color:#f0c9a8;border-radius:3px;padding:0 3px}
+footer{padding:18px 28px;border-top:1px solid #262d3d;color:#8a93a6;font-size:13px;text-align:center}
+footer a{margin:0 6px}</style></head><body>
+<header><h1>Training a 3B model to play on par with its 119B teacher at a Worms Armageddon style game (SFT + self-play GRPO) for 45$</h1><p class="lead"><b>Team lead:</b> @C-K-Loan &nbsp;&middot;&nbsp; Trained with Halo for the WhiteCircle Halo competition &nbsp;&middot;&nbsp; <a href="https://huggingface.co/CKL/Ministral-3B-Armageddon-0.1/tree/main/ckpt/step-0120">Model</a></p></header>
+<div class="wrap"><nav class="toc2"><ol><li><a href="#summary">Summary</a></li><li><a href="#play">Play</a></li><li><a href="#method">Method</a></li><li><a href="#datasets">Datasets</a></li><li><a href="#eval">Eval</a></li><li><a href="#results">Results</a></li><li><a href="#experiments">Experiments</a></li><li><a href="#platforms">Platforms</a></li><li><a href="#appendix">Appendix</a></li><li><a href="#references">References</a></li></ol></nav><main>
+<section id="summary"><p>RLVR and SPIRAL-style self-play on games have reported transfer to reasoning benchmarks <a href="https://arxiv.org/abs/2506.24119">[1]</a> <a href="https://arxiv.org/abs/2610.13995">[2]</a> <a href="https://arxiv.org/abs/2506.08011">[3]</a> <a href="https://arxiv.org/abs/2604.17696">[5]</a> <a href="https://arxiv.org/abs/2505.19914">[6]</a> <a href="https://arxiv.org/abs/2604.11805">[7]</a>.   <br />
+We ask if a physics game does the same.</p>
+<p>We present <strong>Ministral-3B-Armageddon-0.1</strong>: Ministral 3 3B as base, trained via teacher SFT (Mistral Small 4, 119B) and SPIRAL-style self-play GRPO on a two-player artillery physics game with verifiable rewards, inspired by <a href="https://www.youtube.com/watch?v=05SbgPklysM">Worms Armageddon</a>.</p>
+<p>While not transferring to any meaningful metric, the model's skill in the game is on par with the teacher:
+its score against a scripted bot rises from 0.004 to 0.167 (teacher 0.129), its hit rate from 1.2% to 7.4%, and its invalid moves fall from 77% to 0.9%.</p>
+<p>In our game, two worms on a destructible 2D map can walk, jump and shoot each turn.
+Shots require a power and an angle and are affected by gravity and wind.
+Both players' turns play out in parallel, to remove the first-player advantage.</p></section><section id="play"><h2>Play against the model</h2>
+<p class="note">Play a game against Ministral-3B-Armageddon-0.1. <span class="gpub"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><g fill="#ff9d00"><path d="M12 11C9.5 9.5 9.3 5.2 12 2.5c2.7 2.7 2.5 7-0 8.5z"/><path d="M12 11C9.5 9.5 9.3 5.2 12 2.5c2.7 2.7 2.5 7-0 8.5z" transform="rotate(90 12 12)"/><path d="M12 11C9.5 9.5 9.3 5.2 12 2.5c2.7 2.7 2.5 7-0 8.5z" transform="rotate(180 12 12)"/><path d="M12 11C9.5 9.5 9.3 5.2 12 2.5c2.7 2.7 2.5 7-0 8.5z" transform="rotate(270 12 12)"/></g><circle cx="12" cy="12" r="2" fill="#ffd21e"/></svg>ZeroGPU</span></p>
+<iframe src="https://ckl-agent-armageddon-play.hf.space" style="height:735px" loading="lazy" title="Play against the model"></iframe></section><section id="method"><p><strong>Method:</strong> Two stages, 145 optimizer steps total:</p>
+<ol>
+<li>Teacher SFT: We generate 2,180 turn samples with the teacher playing itself. We then train the student for 207 steps on the teacher's moves with batch size 32 and LR 1e-5. With increasing steps the model outputs the correct format, but it loses transfer points. We continue the RL stage with the model after 25 steps, because it has learned the game format already and has the smallest loss in transfer.</li>
+<li>Self Play Spiral GRPO: Inspired by <a href="https://arxiv.org/abs/2506.24119">SPIRAL</a> <a href="https://arxiv.org/abs/2506.24119">[1]</a> and <a href="https://arxiv.org/abs/2610.13995">GameSmith</a> <a href="https://arxiv.org/abs/2610.13995">[2]</a>, we adapt SPIRAL. The model plays itself on a fresh map each game; one seat is trained and each map is played twice, once from each seat. The reward is per game: +1 for a win, 0 for a draw, -1 for a loss, and an invalid move ends the game at -1.5. We chose to play out turns in parallel to eliminate first turn advantage.</li>
+</ol></section><section id="datasets"><p><strong>Datasets</strong></p>
+<ol>
+<li>Teacher SFT data: Mistral Small 4 (119B, reasoning off) plays itself for 712 games on 8 map types. We drop draws, keep the winner's moves and drop shots that hurt the shooter more than the enemy: 2,180 moves.</li>
+<li>Teacher SFT data, physics prompt: same as 1) but only 259 moves.</li>
+<li>Game QA: 6,700 engine-checked questions (where a shot lands, damage, move outcome); 300 held out. Too hard for student and teacher: 1 to 4% and 7.5% right. Never trained on, evaluation only.</li>
+<li>Transfer set: 1,275 items from 12 public benchmarks.</li>
+</ol></section><section id="eval"><p><strong>Eval:</strong></p>
+<ol>
+<li>Game skill rubrics: hit rate, damage dealt, self-damage, invalid answers.</li>
+<li>Score vs a scripted bot: 30 games on each of the 8 map types (240 games), with the teacher on the same bot as reference.</li>
+<li>1,275 transfer items in maths, physics, general knowledge and tasks close to the game (planning, spatial reasoning, puzzles). See Appendix C for a breakdown.</li>
+<li>200 held-out questions about the game itself.</li>
+</ol></section><section id="results"><p><strong>Results</strong>
+We ran the eval for every checkpoint trained.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Base</th>
+<th>SFT, 25 steps</th>
+<th>SFT, 207 steps</th>
+<th><strong>SFT 25 Steps + Self play 60 Updates</strong></th>
+<th>Teacher</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Score vs bot</td>
+<td>0.004</td>
+<td>0.123</td>
+<td>0.215</td>
+<td><strong>0.167</strong></td>
+<td>0.129</td>
+</tr>
+<tr>
+<td>Invalid answers</td>
+<td>77%</td>
+<td>4.7%</td>
+<td>1.1%</td>
+<td><strong>0.9%</strong></td>
+<td>4.2%</td>
+</tr>
+<tr>
+<td>Hit rate</td>
+<td>1.2%</td>
+<td>7.9%</td>
+<td>9.0%</td>
+<td>7.4%</td>
+<td>11.2%</td>
+</tr>
+<tr>
+<td>Game length, rounds</td>
+<td>0.3</td>
+<td>6.5</td>
+<td>8.1</td>
+<td>8.7</td>
+<td>6.0</td>
+</tr>
+<tr>
+<td>Response length, tokens</td>
+<td>2,498</td>
+<td>1,038</td>
+<td>925</td>
+<td>937</td>
+<td>1,060</td>
+</tr>
+<tr>
+<td>Transfer</td>
+<td>0.368</td>
+<td>0.296</td>
+<td>0.233</td>
+<td><strong>0.321</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>Game QA, 200 questions</td>
+<td>1.5%</td>
+<td>3.4%</td>
+<td>not measured</td>
+<td>3.3%</td>
+<td>7.5%</td>
+</tr>
+<tr>
+<td>Looping replies (White Circle judge, 100 replies)</td>
+<td>43%</td>
+<td></td>
+<td></td>
+<td>12%</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Plays on par with the teacher</strong>: by reliability, not by aim: a quarter of the teacher's invalid answers, two thirds of its hit rate.</li>
+<li><strong>No positive transfer</strong>: Transfer drops 0.368 to 0.321; the loss is in maths (0.62 to 0.48). Physics, general knowledge and near-game tasks stay within noise.</li>
+<li><strong>Long SFT is what costs transfer points</strong>: 0.233 at 207 SFT steps vs 0.296 at 25 SFT steps.</li>
+<li><strong>Self-play regains the transfer loss</strong>: from 0.296 at 25 SFT steps to 0.321 after 60 self-play updates.</li>
+<li><strong>Self-play collapses into passivity</strong>: after about update 60 of self-play, the model has learned the game format and not to hurt itself, by shooting off the map. Games collapse into stalemates that hit the turn limit, and transfer seems to drop.</li>
+</ul>
+<iframe src="lineage-public.html" style="height:2200px" loading="lazy" title="Metrics over the training lineage"></iframe></section><section id="experiments"><p><strong>Experiments</strong></p>
+<p><em>Rewards:</em> We compared 3 reward types, all one reward per game:</p>
+<ol>
+<li>Plain outcome, as in SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a>: +1 / -1 for winning or losing the game. An invalid move ends the game at once (-1.5).</li>
+<li>Shaped: the same, plus the health difference at the end of the game, and penalties for shots that leave the map or damage nobody, and for draws.</li>
+<li>Soft invalid rule: plain outcome, but an invalid move only skips the turn instead of ending the game.</li>
+</ol>
+<p>1) performed best, but stagnated around 60 updates: the players turned pacifist and shot off the map until the game ran out (hit rate 15% to 2%, shots off the map 28% to 66%, half the games reaching the round limit).</p>
+<p>2) was not better after 20 updates, so we stopped it: more games lost to invalid moves (46% vs 29%) and a lower hit rate (8.9% vs 11.5%). The shaped terms were tiny next to win or loss (0.03 against 0.65 per game), so the model still learned almost only from the outcome.</p>
+<p>3) (run on the physics-prompt lineage, so not a clean comparison) made the model unreliable: invalid moves rose from 7% to 20% during training, where the hard rule had driven them from 34% to 1%. Under evaluation rules it lost 172 of 240 games by its own invalid move. It also turned passive.</p>
+<p>No reward on the game's outcome taught aiming. The hard invalid rule was the only term that reliably changed behaviour.</p>
+<iframe src="stalemate-public.html" style="height:740px" loading="lazy" title="Self-play stalemates"></iframe></section><section id="platforms"><h2>Reproduce, third-party materials, platforms</h2><p><strong>How to reproduce.</strong> Evaluation of the public checkpoint (1 GPU, vLLM; 13 to 18 minutes per seed on an RTX 3090): <code>python3 crater-live/tools/eval_fresh.py --model CKL/Ministral-3B-Armageddon-0.1@ckpt/step-0120 --seed 1</code> (base: <code>--model base</code>; seeds 1, 2, 3). Training: SFT <code>bash crater-live/tools/train_stage.sh sft T2_sft competition/recipes/T2_sft.yaml &lt;RUN_DIR_T2&gt; - crater-live/results/crater15_dataset/sft_n1_273.jsonl</code> (keep checkpoint-25), then self-play <code>PARENT_CKPT=&lt;RUN_DIR_T2&gt;/ckpt/checkpoint-25 CUDA_VISIBLE_DEVICES=0,1 VLLM_CMD="vllm serve" bash crater-live/tools/train_stage.sh rl T4_selfplay competition/recipes/T4_selfplay.yaml &lt;RUN_DIR_T4&gt; &lt;RUN_DIR_T2&gt;</code> (submitted model = checkpoint-120), or on Modal <code>modal run crater-live/tools/modal_app.py::run_stage --stage T2_sft|T4_selfplay --run-id lineage1</code>. Configs: <code>competition/recipes/</code>. Every command, pin and seed: <code>crater-live/REPRODUCE.md</code>. The transfer and maths-QA items are private, so those two numbers cannot be re-run by others.</p>
+<p><strong>Third-party materials.</strong> Models: <code>mistralai/Ministral-3-3B-Base-2512</code> @ <code>6f9c4b12a95b139af68670a6713616b757923735</code> (Apache 2.0, student); Mistral Small 4 (<code>mistral-small-2603</code>, reasoning off, via the Mistral AI API, teacher). Data: our own teacher set <code>CKL/agent-armageddon-teacher-v1</code>; evaluation items from 12 public benchmarks (Appendix C), evaluation only. Software: Halo 1.3.0 (images <code>public.ecr.aws/whitecircle/halo:hopper-1.3.0</code> and <code>...:vllm-0.32.0-1.3.0</code>), vLLM 0.32.0, mistral_common 1.13.1, reasoning-gym 0.1.25. Methods: SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> and GameSmith <a href="https://arxiv.org/abs/2610.13995">[2]</a> (hyperparameters, Appendix G).</p>
+<p><strong>Platforms used.</strong> Modal: all training, 1 H100 for SFT and 2 H100 (trainer + vLLM rollout server) for self-play, through Halo 1.3.0; about 195 of 230 USD of credit for the whole project (the submitted model alone about 45 to 50 USD for a minimal rerun). Mistral AI API: teacher data, about 17 USD. White Circle: offline judging of the reasoning traces, 12 plain-language policies on saved replies of the base and the submitted model through Halo's White Circle integration (US region, about 1,100 judge calls); results in the Results table and the chart Judged by White Circle policies. The judging was done after training on evaluation replies and was not used as a training reward. Hugging Face Hub and Spaces: checkpoints, datasets, the play Space <code>CKL/agent-armageddon-play</code> and the report Space <code>CKL/agent-armageddon-report</code>. GitHub: code. Own RTX 3090: all evaluation. Claude Code: coding and orchestration.</p></section><section id="appendix"><h2>Appendix</h2>
+<p><strong>Platforms used</strong></p>
+<ul>
+<li><strong>Halo</strong>: all training. Teacher SFT and self-play GRPO run in Halo; we added our game as a Halo training environment (prompt per turn, engine-computed reward, invalid-move rule, per-game statistics).</li>
+<li><strong>White Circle</strong>: evaluation of the model's reasoning traces. 12 plain-language policies judged on 100 matched first-round replies per model; looping replies fall from 43% (base) to 12% (submitted), see Results.</li>
+<li><strong>Modal</strong>: training hardware. 1 H100 for SFT, 2 H100 for self-play (one trains, one serves the model for the games).</li>
+<li><strong>Mistral API</strong>: the teacher (Mistral Small 4) for the SFT data and as the reference player against the bot and on the game questions. Mistral Vibe for small delegated tasks through our own agent harness.</li>
+<li><strong>Hugging Face</strong>: storage and release of every checkpoint, the datasets and the model card; this write-up as a Space.</li>
+<li><strong>Own RTX 3090</strong>: every evaluation in the tables (games against the bot, transfer set, game questions).</li>
+</ul>
+<p><strong>A. Reward shapes of the 3 self-play runs</strong> (one reward per game)</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>1. Plain outcome</th>
+<th>2. Shaped</th>
+<th>3. Soft invalid rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Win / loss</td>
+<td>+1 / -1</td>
+<td>+1 / -1</td>
+<td>+1 / -1</td>
+</tr>
+<tr>
+<td>Health difference at the end</td>
+<td></td>
+<td>+ 0.5 x (enemy HP lost - own HP lost) / 100</td>
+<td></td>
+</tr>
+<tr>
+<td>Round limit, equal HP</td>
+<td>0</td>
+<td>-0.5</td>
+<td>-0.5</td>
+</tr>
+<tr>
+<td>Both die in the same round</td>
+<td>0</td>
+<td>-0.25</td>
+<td>-0.25</td>
+</tr>
+<tr>
+<td>Shots off the map</td>
+<td></td>
+<td>-0.2 x their share</td>
+<td></td>
+</tr>
+<tr>
+<td>Shots that damage nobody</td>
+<td></td>
+<td>-0.1 x their share</td>
+<td></td>
+</tr>
+<tr>
+<td>Own invalid move</td>
+<td>-1.5, game ends</td>
+<td>-1.5, game ends</td>
+<td>turn skipped, -0.5 x share; three in a row: -1.5, game ends</td>
+</tr>
+<tr>
+<td>Opponent's invalid move</td>
+<td>+0.5</td>
+<td>health term only, if positive</td>
+<td>0 if three in a row</td>
+</tr>
+<tr>
+<td>Round limit</td>
+<td>25</td>
+<td>25</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Start model</td>
+<td>SFT 25 steps</td>
+<td>SFT 25 steps</td>
+<td>SFT 25 steps, physics prompt</td>
+</tr>
+<tr>
+<td>Updates run</td>
+<td>100</td>
+<td>20</td>
+<td>50</td>
+</tr>
+</tbody>
+</table>
+<p><strong>B. Spend</strong> (what we actually spent, including restarts; rounded; self-play stages are estimates from run time at 9.50 USD per hour on 2 H100, the rest from logs)</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+<th>Spent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Teacher SFT data, all sets</td>
+<td>Mistral API</td>
+<td>about 17 USD</td>
+</tr>
+<tr>
+<td>SFT, the full 207 steps (the 25 used: about 0.40 USD)</td>
+<td>Modal, 1 H100</td>
+<td>3 USD</td>
+</tr>
+<tr>
+<td>Self-play, plain outcome, 100 updates (to update 60: about 55 USD)</td>
+<td>Modal, 2 H100</td>
+<td>about 90 USD</td>
+</tr>
+<tr>
+<td>Self-play, shaped reward, 20 updates</td>
+<td>Modal</td>
+<td>16 USD</td>
+</tr>
+<tr>
+<td>Physics prompt: 2 SFT runs + 50 self-play updates</td>
+<td>Modal</td>
+<td>about 37 USD</td>
+</tr>
+<tr>
+<td>Aborted and restarted runs, smoke tests, early Modal evals</td>
+<td>Modal</td>
+<td>about 49 USD</td>
+</tr>
+<tr>
+<td><strong>Modal total</strong></td>
+<td></td>
+<td><strong>195 of 230 USD</strong></td>
+</tr>
+<tr>
+<td>All evaluations in the tables (vs bot, transfer, game QA)</td>
+<td>own RTX 3090</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The submitted model as we ran it, with restarts: about 55 USD of self-play. A clean single run is cheaper, see D.</strong></p>
+<p><strong>C. Transfer set breakdown</strong> (1,275 items, 12 public benchmarks; submitted model against the base on the same items and seed)</p>
+<iframe src="widgets/transfer-sunburst-public.html" style="height:760px" loading="lazy" title="Transfer sunburst"></iframe>
+<table>
+<thead>
+<tr>
+<th>Area / benchmark</th>
+<th>Items</th>
+<th>Base</th>
+<th>Submitted</th>
+<th>Change</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>All pooled</strong></td>
+<td>1275</td>
+<td>0.368</td>
+<td>0.321</td>
+<td>-0.047</td>
+<td>down</td>
+</tr>
+<tr>
+<td><strong>General</strong></td>
+<td>80</td>
+<td>0.425</td>
+<td>0.338</td>
+<td>-0.087</td>
+<td>noise</td>
+</tr>
+<tr>
+<td>&nbsp;&nbsp;MMLU-Pro</td>
+<td>80</td>
+<td>0.425</td>
+<td>0.338</td>
+<td>-0.087</td>
+<td>noise</td>
+</tr>
+<tr>
+<td><strong>Maths</strong></td>
+<td>445</td>
+<td>0.620</td>
+<td>0.478</td>
+<td>-0.142</td>
+<td>down</td>
+</tr>
+<tr>
+<td>&nbsp;&nbsp;AIME24</td>
+<td>30</td>
+<td>0.037</td>
+<td>0.008</td>
+<td>-0.029</td>
+<td>down</td>
+</tr>
+<tr>
+<td>&nbsp;&nbsp;AMC23</td>
+<td>40</td>
+<td>0.316</td>
+<td>0.163</td>
+<td>-0.153</td>
+<td>down</td>
+</tr>
+<tr>
+<td>&nbsp;&nbsp;GSM8K</td>
+<td>125</td>
+<td>0.880</td>
+<td>0.736</td>
+<td>-0.144</td>
+<td>down</td>
+</tr>
+<tr>
+<td>&nbsp;&nbsp;MATH-500</td>
+<td>250</td>
+<td>0.608</td>
+<td>0.456</td>
+<td>-0.152</td>
+<td>down</td>
+</tr>
+<tr>
+<td><strong>Near transfer</strong></td>
+<td>500</td>
+<td>0.264</td>
+<td>0.290</td>
+<td>+0.026</td>
+<td>noise</td>
+</tr>
+<tr>
+<td>&nbsp;&nbsp;ACPBench</td>
+<td>125</td>
+<td>0.512</td>
+<td>0.512</td>
+<td>+0.000</td>
+<td>noise</td>
+</tr>
+<tr>
+<td>&nbsp;&nbsp;Reasoning-Gym <a href="https://arxiv.org/abs/2505.24760">[4]</a></td>
+<td>250</td>
+<td>0.056</td>
+<td>0.108</td>
+<td>+0.052</td>
+<td>noise (5 seeds)</td>
+</tr>
+<tr>
+<td>&nbsp;&nbsp;SpatialEval-text</td>
+<td>125</td>
+<td>0.432</td>
+<td>0.432</td>
+<td>+0.000</td>
+<td>noise</td>
+</tr>
+<tr>
+<td><strong>Physics</strong></td>
+<td>250</td>
+<td>0.108</td>
+<td>0.096</td>
+<td>-0.012</td>
+<td>noise</td>
+</tr>
+<tr>
+<td>&nbsp;&nbsp;IPhO</td>
+<td>31</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>+0.000</td>
+<td>noise</td>
+</tr>
+<tr>
+<td>&nbsp;&nbsp;JEEBench-physics</td>
+<td>50</td>
+<td>0.180</td>
+<td>0.140</td>
+<td>-0.040</td>
+<td>noise</td>
+</tr>
+<tr>
+<td>&nbsp;&nbsp;OlympiadBench-physics</td>
+<td>41</td>
+<td>0.000</td>
+<td>0.073</td>
+<td>+0.073</td>
+<td>noise</td>
+</tr>
+<tr>
+<td>&nbsp;&nbsp;PHYSICS-en</td>
+<td>128</td>
+<td>0.141</td>
+<td>0.109</td>
+<td>-0.031</td>
+<td>noise</td>
+</tr>
+</tbody>
+</table>
+<p>"down" = the 95% interval of the change excludes zero; "noise" = it includes zero. AIME24 and AMC23 are sampled 8 times per item; every item counts once.</p>
+<p><strong>D. Minimal reproducible recipe</strong> (the shipped model in one clean run, no restarts, which is why it is below the spend in B; estimates from measured run times and prices)</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What is needed</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Teacher data</td>
+<td>800 moves (25 steps x batch 32), about 260 teacher self-play games on the Mistral API</td>
+<td>about 2 to 4 USD</td>
+</tr>
+<tr>
+<td>SFT, 25 steps</td>
+<td>1 H100, about 10 minutes including model loading; batch 32, LR 1e-5</td>
+<td>about 0.80 USD</td>
+</tr>
+<tr>
+<td>Self-play, 60 updates</td>
+<td>2 H100, about 4.5 hours (about 4.5 minutes per update); 128 moves and 2 optimizer steps per update, LR 1e-6</td>
+<td>about 42 USD</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>about 45 USD</strong> (up to 50 with the larger data estimate)</td>
+</tr>
+</tbody>
+</table>
+<p>Evaluation is not included: it ran on our own RTX 3090. The SFT stage alone, under 5 USD with its data, already reaches the teacher's score against the bot (0.123 vs 0.129).</p>
+<p><strong>E. Hyperparameters of the shipped model</strong> (value used, and why or where it comes from)</p>
+<p><em>E.1 Teacher data generation</em></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Why / source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Teacher model</td>
+<td>Mistral Small 4 (<code>mistral-small-2603</code>), plays both seats against itself</td>
+<td>Strong open model reachable by API</td>
+</tr>
+<tr>
+<td>Reasoning setting</td>
+<td>reasoning off ("reasoning none")</td>
+<td>Teacher replies must be short visible reasoning plus boxed move</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>0.65</td>
+<td>More game variety than 0.3, fewer invalid replies than 1.0</td>
+</tr>
+<tr>
+<td>top_p</td>
+<td>not sent, API default applies</td>
+<td>Not pinned in code; logged per run</td>
+</tr>
+<tr>
+<td>Max tokens</td>
+<td>4096 per reply</td>
+<td><code>dataset_gen.py</code> default <code>--max-tokens</code>; same cap as rollouts</td>
+</tr>
+<tr>
+<td>Prompt</td>
+<td>P1 (full rules, no examples, "reason step by step", one <code>\boxed{}</code> move)</td>
+<td>SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a>-style boxed-answer prompt</td>
+</tr>
+<tr>
+<td>Round cap</td>
+<td>25 rounds</td>
+<td>Provisional cap in settings; SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> and GameSmith <a href="https://arxiv.org/abs/2610.13995">[2]</a> use 50 turns, our bot never reaches 25</td>
+</tr>
+<tr>
+<td>Games</td>
+<td>712 finished, 142 draws dropped, 570 kept; about 3,350 winner rows</td>
+<td>Target was 50 per map type (400 games), extended until every type had enough decided games</td>
+</tr>
+<tr>
+<td>Map types</td>
+<td>8 (T1 hills, T2 valley, T3 ridge, T4 islands, T5 steps, T6 canyon, T7 cells, T8 pillars); seeds 50,000,000+</td>
+<td>One game, so variety comes from maps; ranges disjoint from eval (90M), fresh eval (60M), self-play (70M)</td>
+</tr>
+<tr>
+<td>Retries</td>
+<td>3 attempts per turn, 2 game restarts, 1 network retry on 429/5xx; failing seat aborts game</td>
+<td><code>crater15/selfplay.py</code> (<code>TG_ATTEMPTS</code>, <code>TG_MAX_RESTARTS</code>) and <code>dataset_gen.py</code> docstring</td>
+</tr>
+<tr>
+<td>Row selection</td>
+<td>Winner's replies only; draws and invalid-ended games dropped</td>
+<td>SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> rule "winning trajectories"; GameSmith <a href="https://arxiv.org/abs/2610.13995">[2]</a> silent</td>
+</tr>
+<tr>
+<td>Filter N1</td>
+<td>Drop row if shot hurt own worm more than enemy: about 3,350 -&gt; 2,694 rows</td>
+<td>Our own filter comparison, see appendix F; about 660 rows removed</td>
+</tr>
+<tr>
+<td>Struck maps</td>
+<td>3 T7 maps removed (seeds 50700084, 50700088, 50700159)</td>
+<td>Scene near-duplicates of evaluation maps</td>
+</tr>
+<tr>
+<td>Per-type cap</td>
+<td>About 273 rows per type, whole games: 2180 rows total</td>
+<td>Balances map types</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>about 17 USD for all teacher work</td>
+<td>From the run logs</td>
+</tr>
+</tbody>
+</table>
+<p><em>E.2 SFT</em></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Why / source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base model</td>
+<td><code>mistralai/Ministral-3-3B-Base-2512</code> @ <code>6f9c4b12a95b139af68670a6713616b757923735</code></td>
+<td>Smallest Ministral 3 base model; revision pinned as the hub head at the time</td>
+</tr>
+<tr>
+<td>Rows</td>
+<td>2180 (<code>sft_n1_273.jsonl</code>)</td>
+<td>Output of section 1</td>
+</tr>
+<tr>
+<td>Steps run / step used</td>
+<td>207 planned and run; step 25 used</td>
+<td>Step 25 chosen: first checkpoint with valid replies 0.943 (40-game check) and transfer 0.296 vs 0.233 at step 207</td>
+</tr>
+<tr>
+<td>Batch size</td>
+<td>32 (4 per device x 8 accumulation)</td>
+<td>GameSmith <a href="https://arxiv.org/abs/2610.13995">[2]</a> Table 12 effective batch 32</td>
+</tr>
+<tr>
+<td>Learning rate</td>
+<td>1e-5</td>
+<td>GameSmith <a href="https://arxiv.org/abs/2610.13995">[2]</a> Table 12; no sweep (neither paper swept)</td>
+</tr>
+<tr>
+<td>Scheduler</td>
+<td>Cosine; at step 25 LR still about 0.98e-5</td>
+<td>GameSmith <a href="https://arxiv.org/abs/2610.13995">[2]</a> (cosine decay); step 25 is mid-run, not annealed</td>
+</tr>
+<tr>
+<td>Warmup</td>
+<td>0.03 of steps (about 6 steps)</td>
+<td>GameSmith <a href="https://arxiv.org/abs/2610.13995">[2]</a> 3 percent warm-up</td>
+</tr>
+<tr>
+<td>Optimizer</td>
+<td>AdamW; betas not recorded</td>
+<td>Trainer default; the config sets no optimizer key</td>
+</tr>
+<tr>
+<td>Weight decay</td>
+<td>0.0</td>
+<td>SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> RL uses 0.0, GameSmith <a href="https://arxiv.org/abs/2610.13995">[2]</a> SFT silent; Mistral repo suggests 0.1</td>
+</tr>
+<tr>
+<td>Gradient clipping</td>
+<td>max norm 1.0</td>
+<td>SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> Table 6 value reused</td>
+</tr>
+<tr>
+<td>Epochs seen at step 25</td>
+<td>25 x 32 = 800 rows = 0.37 pass (69 steps per pass; 3 passes planned)</td>
+<td>3 passes planned, below GameSmith <a href="https://arxiv.org/abs/2610.13995">[2]</a>'s 8, since one game repeats less</td>
+</tr>
+<tr>
+<td>Max sequence length</td>
+<td>8192, no packing</td>
+<td>Config; replies capped at 4096 tokens in the data</td>
+</tr>
+<tr>
+<td>Precision</td>
+<td>bf16, flash_attention_2, gradient checkpointing</td>
+<td>Config</td>
+</tr>
+<tr>
+<td>LoRA or full</td>
+<td>Full fine-tune; vision tower and projector frozen</td>
+<td>Full fine-tune; Mistral also froze the vision encoder</td>
+</tr>
+<tr>
+<td>Loss masking</td>
+<td>Completion only: marker "Reply:\n" + reply + end token; prompt masked</td>
+<td><code>train_on_completions_only</code>; marker without leading blank line, else 0 of 3,885 rows matched</td>
+</tr>
+<tr>
+<td>Seed</td>
+<td>20261212, data_seed 20261213</td>
+<td><code>results/configs/seeds.yaml</code></td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td>1 x H100 (Modal), 37.9 min for 207 steps, 3.00 USD</td>
+<td>From the run logs</td>
+</tr>
+<tr>
+<td>Checkpoints</td>
+<td>Weights only every 25 steps</td>
+<td>Config</td>
+</tr>
+<tr>
+<td>Loss at step 25</td>
+<td>0.538 (step 1 0.836, step 207 0.251)</td>
+<td>From the run logs</td>
+</tr>
+</tbody>
+</table>
+<p><em>E.3 Self-play GRPO</em></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Why / source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Environment</td>
+<td><code>crater_p1_selfplay</code>, P1 prompt (same as teacher), Halo <code>environmental.py</code>, one episode per seat</td>
+<td>Matches the SFT format exactly; SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a>-style self-play</td>
+</tr>
+<tr>
+<td>Opponent</td>
+<td>Current policy, same vLLM server, temp 1.0, top-p 1.0, 4096 tokens</td>
+<td>SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> self-play; no frozen opponent</td>
+</tr>
+<tr>
+<td>Seats trained</td>
+<td>One seat per episode (the learner); the opponent's replies are generated and discarded. Each map is played twice, once with the learner in each seat (<code>episodes_per_map</code> 2)</td>
+<td>Halo environment design; simultaneous play, so no seat baseline needed</td>
+</tr>
+<tr>
+<td>Moves per update</td>
+<td>128: whole games until at least 128 moves, exactly 128 reply rows kept at random</td>
+<td>SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> batch of 128 moves</td>
+</tr>
+<tr>
+<td>Group size</td>
+<td>16 episodes per block (<code>num_generations</code> 16), whole batch is one group</td>
+<td>Halo environmental setup</td>
+</tr>
+<tr>
+<td>Optimizer steps per update</td>
+<td>2 (<code>num_iterations</code> 2; batch 1 x accumulation 16)</td>
+<td>SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> 2 passes per batch</td>
+</tr>
+<tr>
+<td>Learning rate</td>
+<td>1e-6 constant</td>
+<td>SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> Table 6; GameSmith <a href="https://arxiv.org/abs/2610.13995">[2]</a> RL also 1e-6; GlyphBench <a href="https://arxiv.org/abs/2609.34214">[10]</a> shows 5e-6 helps but not tried</td>
+</tr>
+<tr>
+<td>Scheduler / warmup</td>
+<td>Constant, no warm-up</td>
+<td>SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a></td>
+</tr>
+<tr>
+<td>Optimizer, decay, clipping</td>
+<td>AdamW, weight decay 0, max grad norm 1.0; betas not recorded</td>
+<td>SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> Table 6 (AdamW 0.9, 0.95); our yaml sets no betas</td>
+</tr>
+<tr>
+<td>KL term</td>
+<td>None (<code>beta</code> 0.0), clip epsilon 0.2</td>
+<td>SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> <code>--beta 0</code>; MARSHAL <a href="https://arxiv.org/abs/2510.15414">[8]</a> (0.2) and Negotiation <a href="https://arxiv.org/abs/2610.06204">[9]</a> (0.04) use KL but need a reference model</td>
+</tr>
+<tr>
+<td>Loss</td>
+<td><code>dapo</code> loss type, <code>train_on_sampled_tokens</code> true</td>
+<td>Halo option; SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> uses a Dr.GRPO-style token sum, exact equivalence not recorded</td>
+</tr>
+<tr>
+<td>Advantage normalisation</td>
+<td>Centred on whole-batch mean, no std scaling (<code>scale_rewards</code> none), degenerate groups dropped</td>
+<td>Keeps the invalid penalty worse than a loss; SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> no std scaling</td>
+</tr>
+<tr>
+<td>Reward</td>
+<td>Win +1, draw 0, loss -1</td>
+<td>SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> zero-sum payoff</td>
+</tr>
+<tr>
+<td>Invalid-move rule</td>
+<td>Own invalid or cut-off reply -1.5 and match ends; opponent invalid +0.5; both invalid -1.5</td>
+<td>SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> code (-1.5 / +0.5); STRATAGEM <a href="https://arxiv.org/abs/2604.17696">[5]</a> also punishes empty output; cut-offs trained on, not masked</td>
+</tr>
+<tr>
+<td>Round cap</td>
+<td>25 (<code>max_turns</code> 25)</td>
+<td>Same as teacher data; reaching the cap is a draw (SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> rule)</td>
+</tr>
+<tr>
+<td>Rollout sampling</td>
+<td>Temperature 1.0, top-p 1.0, top-k off, max 4096 tokens</td>
+<td>SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> and GameSmith <a href="https://arxiv.org/abs/2610.13995">[2]</a> both 1.0; 4096 is SPIRAL script cap</td>
+</tr>
+<tr>
+<td>Maps per update</td>
+<td>Number of games varies with game length, not recorded as a fixed number; 128 moves kept</td>
+<td>Whole games are played until 128 moves exist</td>
+</tr>
+<tr>
+<td>Map seed policy</td>
+<td>Seeds 70,100,000..70,899,999; index stride 7; start must pass validity rule (37 percent of plain seeds fail)</td>
+<td>Disjoint from eval; wrap fix after an index limit crash at optimizer step 112 (update 56)</td>
+</tr>
+<tr>
+<td>Updates run / shipped</td>
+<td>100 planned and run (200 steps); update 60 = step 120 shipped</td>
+<td>Update 60 chosen after seeing collapse after about update 62 (selection effect)</td>
+</tr>
+<tr>
+<td>Checkpoints</td>
+<td>Weights every 20 steps (every 10 updates); rolling full state every 20 steps</td>
+<td>Config</td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td>2 x H100 in one Modal container: trainer GPU 0, vLLM 0.32.0 server GPU 1; weights pushed every step</td>
+<td>From the run logs</td>
+</tr>
+<tr>
+<td>Seeds</td>
+<td>trainer 20261212, data 20261213, vLLM 20261214, environment run_seed 20261215</td>
+<td><code>results/configs/seeds.yaml</code></td>
+</tr>
+<tr>
+<td>Resume</td>
+<td>Attempts 1-3 crashed at optimizer step 112 (update 56) on the map limit; step 120 came from attempt 4, resumed from step 100</td>
+<td>RNG not bit-identical to an uninterrupted run</td>
+</tr>
+<tr>
+<td>Parent</td>
+<td>The SFT checkpoint at step 25, full fine-tune, vision tower frozen</td>
+<td>From the run logs</td>
+</tr>
+</tbody>
+</table>
+<p><em>E.4 Evaluation</em></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Why / source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Games</td>
+<td>240 fixed maps, one game per map (fixed-map set, seed range 90M)</td>
+<td>Our own sizing; noise about +-0.06 at this size</td>
+</tr>
+<tr>
+<td>Opponent bot</td>
+<td><code>bot:naive:12</code> (aims properly, aim noise sd 12)</td>
+<td>Our own bot; base scores 0.0042 against it</td>
+</tr>
+<tr>
+<td>Seats</td>
+<td>Parity seats (alternating), no seat swap</td>
+<td>Our evaluation settings</td>
+</tr>
+<tr>
+<td>Sampling settings</td>
+<td>Temperature 0.6, top-p 0.95, sampling seed 0</td>
+<td>SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a> evaluation values (0.6 / 0.95)</td>
+</tr>
+<tr>
+<td>Max tokens</td>
+<td>4096 reply tokens</td>
+<td>Same cap as training</td>
+</tr>
+<tr>
+<td>Prompt and cap</td>
+<td>P1, round cap 25, base wrapper "Reply:"</td>
+<td>Same as training</td>
+</tr>
+<tr>
+<td>Strict invalid rule</td>
+<td>Missing box, unparsable, wrong fields or cut off ends the match as a loss for the offender; no tolerant parser</td>
+<td>Model card: 18/240 games (7.5 percent) end this way</td>
+</tr>
+<tr>
+<td>Score</td>
+<td>Win 1, draw 0.5; map bootstrap 95 percent plus Wilson interval</td>
+<td>final_table: 0.1667 [0.127, 0.210]</td>
+</tr>
+<tr>
+<td>Transfer set</td>
+<td>1,275 items from 12 public benchmarks, frozen subsample, see appendix C</td>
+<td>The subsample itself is not published</td>
+</tr>
+<tr>
+<td>Transfer seed and sampling</td>
+<td>Seed 20261217 (second seed 20261218), temperature 0.6, top-p 0.95, cap 4096; one seed per model</td>
+<td>Per-item samples vary by set (8 for AMC23, AIME24); seed role not recorded</td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td>Our own RTX 3090, vLLM 0.32.0, bf16</td>
+<td>Differs from Modal H100 by a few hundredths, not mixed in one comparison</td>
+</tr>
+<tr>
+<td>Fresh-map eval</td>
+<td>3 seeds x 96 new maps: submitted model 0.193, base 0.000</td>
+<td>The official eval command</td>
+</tr>
+</tbody>
+</table>
+<p>Sources named in the tables: SPIRAL <a href="https://arxiv.org/abs/2506.24119">[1]</a>, GameSmith <a href="https://arxiv.org/abs/2610.13995">[2]</a>, STRATAGEM <a href="https://arxiv.org/abs/2604.17696">[5]</a>, MARSHAL <a href="https://arxiv.org/abs/2510.15414">[8]</a>, the negotiation study <a href="https://arxiv.org/abs/2610.06204">[9]</a>, GlyphBench <a href="https://arxiv.org/abs/2609.34214">[10]</a>, GameTalk <a href="https://arxiv.org/abs/2601.16276">[11]</a>, Ministral 3 <a href="https://arxiv.org/abs/2601.08584">[12]</a>. SPIRAL and GameSmith are the sources of the values we adopted; the others are comparison points.</p>
+<p><strong>F. Teacher data filter options</strong></p>
+<p>Each rule decides which of the winner's moves are kept for supervised training. A shot "hits the enemy" if its own blast damaged the enemy. "Self-damage" means its own blast damaged the shooter. Numbers are for the simultaneous-play teacher set of 3,353 winner moves (569 winning games), before the final per-map-type balancing that gives the 2,180 moves we trained on. They are therefore from a larger, earlier version of the dataset, not from the final 2,180.</p>
+<table>
+<thead>
+<tr>
+<th>Filter rule</th>
+<th>Moves kept</th>
+<th>Share of kept shots that hit the enemy</th>
+<th>Share with self-damage</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No filter (the papers' rule: keep every winner move)</td>
+<td>3,353</td>
+<td>15.0%</td>
+<td>24.5%</td>
+<td>Reference. About one in five shots (19.7%) hurt the shooter more than the enemy.</td>
+</tr>
+<tr>
+<td>Drop every shot that damaged the shooter at all</td>
+<td>2,532</td>
+<td>6.6%</td>
+<td>0.0%</td>
+<td>Teaches safe shots that miss: the hit rate falls by more than half.</td>
+</tr>
+<tr>
+<td>Same, and also drop shots that left the map</td>
+<td>1,772</td>
+<td>9.5%</td>
+<td>0.0%</td>
+<td>Keeps only 53% of moves.</td>
+</tr>
+<tr>
+<td>Drop shots that hurt the shooter more than the enemy (used)</td>
+<td>2,694</td>
+<td>12.2%</td>
+<td>6.0%</td>
+<td>Keeps 80% of moves and keeps trades where the enemy loses at least as much.</td>
+</tr>
+<tr>
+<td>Same, and also drop shots that left the map</td>
+<td>1,934</td>
+<td>17.1%</td>
+<td>8.4%</td>
+<td>Higher hit rate, but keeps only 58% of moves.</td>
+</tr>
+<tr>
+<td>Strictest shot rule, additionally drop shots landing more than 15 columns from the enemy</td>
+<td>763</td>
+<td>22.0%</td>
+<td>0.0%</td>
+<td>Keeps 23% of moves and trains almost only on close-range shots.</td>
+</tr>
+<tr>
+<td>Drop whole games the winner won mostly because the loser hurt itself (over 50% of the loser's health loss)</td>
+<td>1,471</td>
+<td>18.8%</td>
+<td>26.8%</td>
+<td>Throws away more than half the moves and leaves self-damage unchanged.</td>
+</tr>
+<tr>
+<td>Same, with a 75% threshold</td>
+<td>2,501</td>
+<td>17.3%</td>
+<td>25.3%</td>
+<td>Mild effect; self-damage is still common.</td>
+</tr>
+<tr>
+<td>Drop every self-damaging shot, plus the 75% game rule</td>
+<td>1,868</td>
+<td>8.1%</td>
+<td>0.0%</td>
+<td>No better than dropping self-damaging shots alone.</td>
+</tr>
+</tbody>
+</table>
+<p>We chose "drop shots that hurt the shooter more than the enemy". A stricter "no self-damage at all" rule teaches safe shots that miss, because a shot that hits a nearby enemy usually splashes the shooter too. The chosen rule removes the clearly bad shots (net-negative shots fall from 19.7% to 0%) while keeping most of the data and most of the hits.</p>
+<p><strong>G. Our self-play settings against <a href="https://arxiv.org/abs/2506.24119">SPIRAL</a> <a href="https://arxiv.org/abs/2506.24119">[1]</a> and <a href="https://arxiv.org/abs/2610.13995">GameSmith</a> <a href="https://arxiv.org/abs/2610.13995">[2]</a></strong></p>
+<p>"Not stated" means the source does not give the value. Where the SPIRAL paper and its released code differ, both are shown.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>SPIRAL</th>
+<th>GameSmith</th>
+<th>Ours</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model size</td>
+<td>4B base model (Qwen3-4B-Base)</td>
+<td>Four models, from 4B to 9B (Qwen3-4B and 8B Base, Mistral-Nemo-Instruct, GLM-4-9B)</td>
+<td>3B base model (Ministral 3 3B Base)</td>
+</tr>
+<tr>
+<td>Games</td>
+<td>3 (TicTacToe, Kuhn Poker, Simple Negotiation)</td>
+<td>22 of 26 generated game families, many variants each</td>
+<td>1 game, played on 8 map types</td>
+</tr>
+<tr>
+<td>Opponent</td>
+<td>The current model itself, live, in both seats</td>
+<td>A copy of the current model with no gradient through it</td>
+<td>The current model itself, same server, no frozen opponent</td>
+</tr>
+<tr>
+<td>Seats trained</td>
+<td>Both</td>
+<td>Both (gradients summed)</td>
+<td>One seat per game; the opponent's replies are discarded. Each map is played twice, once from each seat</td>
+</tr>
+<tr>
+<td>Batch (moves per update)</td>
+<td>128</td>
+<td>128</td>
+<td>128</td>
+</tr>
+<tr>
+<td>Optimizer steps per batch</td>
+<td>2</td>
+<td>Not stated</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Learning rate</td>
+<td>1e-6, constant</td>
+<td>1e-6</td>
+<td>1e-6, constant, no warm-up</td>
+</tr>
+<tr>
+<td>KL term</td>
+<td>None</td>
+<td>None</td>
+<td>None (clip range 0.2, as in both papers)</td>
+</tr>
+<tr>
+<td>Advantage baseline</td>
+<td>Role-conditioned advantage estimation: a separate running average per game and per seat (decay 0.95)</td>
+<td>A blend of the current batch mean for the same game variant and seat with a fitted prior, plus a per-move position value</td>
+<td>No per-seat baseline: rewards are centred on the whole-batch mean, with no standard-deviation scaling, because both seats move at the same time. Groups with no spread are dropped</td>
+</tr>
+<tr>
+<td>Reward and draw value</td>
+<td>Win +1, loss -1, draw 0</td>
+<td>Same terminal return, draw 0</td>
+<td>Win +1, loss -1, draw 0</td>
+</tr>
+<tr>
+<td>Invalid-move handling</td>
+<td>Offender -1.5, the other player +0.5, game ends (values from the code, not the paper)</td>
+<td>Illegal move is penalised without stopping the engine; reward value not stated. A reply over the length limit gets -1.5</td>
+<td>Own invalid or cut-off reply -1.5 and the match ends; opponent +0.5; if both are invalid, both get -1.5. Cut-off replies are trained on, not masked</td>
+</tr>
+<tr>
+<td>Max tokens per reply</td>
+<td>8,192 in the paper, 4,096 in the released script</td>
+<td>16,384</td>
+<td>4,096</td>
+</tr>
+<tr>
+<td>Turns per game cap</td>
+<td>50 turns, a draw if reached</td>
+<td>50 turns</td>
+<td>25 rounds, a draw if reached</td>
+</tr>
+<tr>
+<td>Sampling temperature</td>
+<td>1.0 (top-p 1.0)</td>
+<td>1.0 (top-p 1.0)</td>
+<td>1.0 (top-p 1.0)</td>
+</tr>
+<tr>
+<td>Number of updates</td>
+<td>400</td>
+<td>200</td>
+<td>100 planned and run; the model at update 60 was shipped</td>
+</tr>
+<tr>
+<td>Prior SFT stage</td>
+<td>None (starts from the base model)</td>
+<td>Yes: fine-tuned first on 8,208 teacher self-play records</td>
+<td>Yes: fine-tuned first on 2,180 filtered teacher moves (checkpoint at step 25 of a 207-step run)</td>
+</tr>
+</tbody>
+</table>
+<p><em>Where we deviate from SPIRAL</em></p>
+<ul>
+<li>One game on many maps instead of three different games, with a 3B model instead of 4B.</li>
+<li>Both seats play simultaneously, so we use one whole-batch baseline instead of a separate running baseline per seat.</li>
+<li>We start from a supervised fine-tuned model (teacher moves, filtered), while SPIRAL starts from the raw base model.</li>
+<li>We run 100 updates, a quarter of SPIRAL's 400, with the same learning rate, so the total amount of training is much smaller.</li>
+<li>Games are capped at 25 rounds instead of 50 turns.</li>
+<li>Only one seat of each game is trained on; SPIRAL trains on both.</li>
+<li>A both-invalid round is penalised for both players, a case SPIRAL's alternating-turn loop never has.</li>
+</ul>
+<p><strong>H. How to reproduce</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code</td>
+<td>The game, the training environment and all tools</td>
+<td>Public fork of <code>whitecircle/halo</code>: https://github.com/C-K-Loan/halo, branch <code>ft-hf</code> (Halo v1.3.0 plus our code in <code>crater-live/</code>); branch <code>ft-mistral</code> holds the same code for the other track.</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>The shipped checkpoint (SFT 25 steps + self-play 60 updates)</td>
+<td><code>CKL/Ministral-3B-Armageddon-0.1</code>, folder <code>ckpt/step-0120</code> (https://huggingface.co/CKL/Ministral-3B-Armageddon-0.1/tree/main/ckpt/step-0120)</td>
+</tr>
+<tr>
+<td>1. Teacher data</td>
+<td>Generate the teacher's self-play games and apply the filter, or download the dataset</td>
+<td><code>cd crater-live &amp;&amp; python3 -m crater15.dataset_gen run --go --per-type &lt;N&gt; --hard-usd &lt;X&gt; --max-usd &lt;Y&gt; --concurrency 8</code>, then <code>python3 -m crater15.export_n1 --mode sim</code> and <code>python3 -m crater15.cap_n1 --target 273</code> (needs <code>MISTRAL_API_KEY</code>; API sampling is not deterministic) / or download <code>sft_n1_273.jsonl</code> from https://huggingface.co/datasets/CKL/agent-armageddon-teacher-v1 (goes public at submission) into <code>crater-live/results/crater15_dataset/</code></td>
+</tr>
+<tr>
+<td>2. SFT</td>
+<td>25 steps on the teacher's moves</td>
+<td><code>bash crater-live/tools/train_stage.sh sft T2_sft competition/recipes/T2_sft.yaml &lt;RUN_DIR_T2&gt; - crater-live/results/crater15_dataset/sft_n1_273.jsonl</code>; config <code>competition/recipes/T2_sft.yaml</code>; keep <code>ckpt/checkpoint-25</code></td>
+</tr>
+<tr>
+<td>3. Self-play</td>
+<td>60 updates from the SFT checkpoint</td>
+<td><code>PARENT_CKPT=&lt;RUN_DIR_T2&gt;/ckpt/checkpoint-25 CUDA_VISIBLE_DEVICES=0,1 VLLM_CMD="vllm serve" bash crater-live/tools/train_stage.sh rl T4_selfplay competition/recipes/T4_selfplay.yaml &lt;RUN_DIR_T4&gt; &lt;RUN_DIR_T2&gt;</code>; config <code>competition/recipes/T4_selfplay.yaml</code>; the shipped model is <code>&lt;RUN_DIR_T4&gt;/ckpt/checkpoint-120</code> (update 60)</td>
+</tr>
+<tr>
+<td>4. Evaluate</td>
+<td>Score a model against the scripted bot on fresh maps, with a seed</td>
+<td><code>python3 crater-live/tools/eval_fresh.py --model &lt;base or repo@folder&gt; --seed &lt;S&gt;</code> (path confirmed: <code>crater-live/tools/eval_fresh.py</code>; <code>--fake</code> runs the whole path without a GPU)</td>
+</tr>
+<tr>
+<td>Expected result</td>
+<td>96 new maps for each of 3 seeds</td>
+<td>Shipped model 0.193 (seeds 1 to 3), base 0.000</td>
+</tr>
+<tr>
+<td>Hardware and time</td>
+<td>See appendix D</td>
+<td>1 H100 for SFT, 2 H100 for self-play, any 24 GB GPU for evaluation</td>
+</tr>
+</tbody>
+</table>
+<p>Seeds: training seeds 20261212 / 20261213 / 20261214 are fixed in <code>train_stage.sh</code>; evaluation seeds are <code>--seed 1</code>, <code>2</code>, <code>3</code>. Base: Halo v1.3.0 (competition base commit <code>db5cca3f</code>), trainer image <code>public.ecr.aws/whitecircle/halo:hopper-1.3.0</code>, vLLM 0.32.0; student <code>mistralai/Ministral-3-3B-Base-2512</code> at revision <code>6f9c4b12a95b139af68670a6713616b757923735</code>. First steps after a fresh checkout, from the repo root: <code>cp crater-live/halo-image/hopper-1.3.0/registry.py halo/environments/registry.py</code>, then <code>patch -p1 --no-backup-if-mismatch &lt; crater-live/halo-image/patches/pr469_engine_view.patch</code>, then <code>export PYTHONPATH=$PWD:$PWD/crater-live HALO_DIR=$PWD</code>. Full steps: <code>crater-live/REPRODUCE.md</code>.</p>
+<p><strong>I. One reply of the submitted model</strong> (round 1 of a fresh-map game, trimmed; [...] marks cuts)</p>
+<p>State given to the model: own worm A1 at x=90, HP 100; enemy B1 at x=45, HP 100; wind -9 (blows left); mine at x=65.</p>
+<blockquote>
+<p>Current state: Team A: worm A1 at x=90, HP=100. Team B: worm B1 at x=45, HP=100. Wind: -9 (blows left). Mines: x=65. [...]
+Strategic goals: 1. Reduce the enemy worm's HP. 2. Preserve our own worm's HP. [...]
+Let's verify: After walking left 12: x=78. Jumping left 8: x=70. Distance to enemy worm: 70-45=25. [...]
+Calculating shot: From x=70, aim towards x=45: 25 columns to the left. [...] Power: High enough to reach 25 columns. Example: <code>bazooka angle=80 power=100</code> (since 100 is the max power)</p>
+<p>\boxed{walk=-12 jump=left bazooka angle=80 power=100}</p>
+</blockquote>
+<p>Result: the shot exploded 0.9 columns from the enemy, 32 damage, none taken. The reply shows the typical pattern: the state is read correctly and the move is valid, but angle and power are chosen without a calculation; here the strong wind carried the shot onto the target.</p></section><section id="references"><h2>References</h2>
+<p>[1] <a href="https://arxiv.org/abs/2506.24119">SPIRAL: Self-Play on Zero-Sum Games Incentivizes Reasoning via Multi-Agent Multi-Turn Reinforcement Learning</a></p>
+<p>[2] <a href="https://arxiv.org/abs/2610.13995">GameSmith: Scaling Zero-Sum Self-Play with Synthesised Games</a></p>
+<p>[3] <a href="https://arxiv.org/abs/2506.08011">Play to Generalize: Learning to Reason Through Game Play</a></p>
+<p>[4] <a href="https://arxiv.org/abs/2505.24760">REASONING GYM: Reasoning Environments for Reinforcement Learning with Verifiable Rewards</a></p>
+<p>[5] <a href="https://arxiv.org/abs/2604.17696">Stratagem: Learning Transferable Reasoning via Trajectory-Modulated Game Self-Play</a></p>
+<p>[6] <a href="https://arxiv.org/abs/2505.19914">Enigmata: Scaling Logical Reasoning in Large Language Models with Synthetic Verifiable Puzzles</a></p>
+<p>[7] <a href="https://arxiv.org/abs/2604.11805">Solving Physics Olympiad via Reinforcement Learning on Physics Simulators</a></p>
+<p>[8] <a href="https://arxiv.org/abs/2510.15414">MARSHAL: Incentivizing Multi-Agent Reasoning via Self-Play with Strategic LLMs</a></p>
+<p>[9] <a href="https://arxiv.org/abs/2610.06204">Do Small Language Models Learn to Negotiate? A Controlled Scaling Study of RL-Trained Sellers</a></p>
+<p>[10] <a href="https://arxiv.org/abs/2609.34214">GlyphBench: A Playground for Language-Model Reinforcement Learning</a></p>
+<p>[11] <a href="https://arxiv.org/abs/2601.16276">GameTalk: Training LLMs for Strategic Conversation</a></p>
+<p>[12] <a href="https://arxiv.org/abs/2601.08584">Ministral 3</a></p></section>
+</main></div><footer>Links: <a href="https://huggingface.co/spaces/CKL/agent-armageddon-play">Play Space</a>
+<a href="https://huggingface.co/CKL/Ministral-3B-Armageddon-0.1/tree/main/ckpt/step-0120">Model checkpoint (step 120)</a>
+<a href="https://huggingface.co/datasets/CKL/agent-armageddon-teacher-v1">Dataset: teacher-v1</a>
+<a href="https://huggingface.co/datasets/CKL/agent-armageddon-teacher-locked-v3">Dataset: teacher-locked-v3</a></footer><script>addEventListener('message',function(e){var d=e.data;if(!d||!d.craterH)return;var f=document.querySelectorAll('iframe');for(var i=0;i<f.length;i++){if(f[i].contentWindow===e.source){f[i].style.height=(d.craterH+8)+'px'}}});</script>
+<script>var L=[].slice.call(document.querySelectorAll('nav.toc2 a')),S=L.map(function(a){return document.querySelector(a.getAttribute('href'))});addEventListener('scroll',function(){var k=0;S.forEach(function(e,i){if(e&&e.getBoundingClientRect().top<120)k=i});L.forEach(function(a,i){a.className=i==k?'on':''})});</script></body></html>

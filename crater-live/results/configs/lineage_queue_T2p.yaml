@@ -1,0 +1,51 @@
+# T2p (NEW lineage, prompt lock v3, bazooka-only, cap 15): SFT 25 steps -> validity gate (40 games, valid share >= 0.80) -> public upload of the one checkpoint + copy-off. Own workdir W_T2P. NOTHING RUN; needs the stage entries of results/t2p_plan.md in tools/modal_app.py first.
+# Run (after release): python3 tools/queue_runner.py run --config results/configs/lineage_queue_T2p.yaml --workdir W_T2P --gpus 1 --min-free-gb 0 --rate-usd-per-hour 4.75
+# Authorise + release (the author's explicit go only):  cp results/configs/AUTHORISED.example.json W_T2P/AUTHORISED   (then edit: stages [T2p_sft, T2p_gate], usd_cap 3.6, max_hours {T2p_sft: 0.6, T2p_gate: 0.2})
+#   or, if AUTHORISED exists:  python3 tools/release_stage.py --workdir W_T2P --stage T2p_sft --max-hours 0.6 ; python3 tools/release_stage.py --workdir W_T2P --stage T2p_gate --max-hours 0.2
+# Cap: 3 USD for the SFT (STAGE_CAP_H 0.6 h x 4.75 = 2.85 USD, in-container ledger), gate 0.2 h = 0.95 USD (T2 measured: SFT 207 steps 37.9 min = 3.00 USD, gate 5.8 min = 0.46 USD).
+run_id: lineage1
+lineage: crater1-modal-T2p
+rate_usd_per_hour: 4.75
+min_free_gb: 0
+notify_cmd: "echo NOTIFY {message}"
+stages:
+  - name: T2p_sft
+    kind: train
+    gpus: 1
+    est_hours: 0.25             # 25 steps (T2: 207 steps in 37.9 min incl. start-up) + container/model load: ~0.2-0.3 h = ~1 USD; hard cap 0.6 h in modal_app STAGE_CAP_H
+    max_attempts: 1             # weights-only SFT restarts from step 0 on a crash; one attempt, the author decides a retry
+    manual: true                # starts ONLY on explicit release (the author go)
+    release_note: "dataset sft_locked.jsonl present + tools/t2p_prepare.py run (epochs/provenance filled) + check_sft_eos.py green + modal_app T2p entries applied"
+    cmd: "modal run {home}/crater-live/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+  - name: T2p_gate
+    kind: gate
+    gpus: 1
+    est_hours: 0.12             # T2 gate measured 5.8 min (0.46 USD)
+    max_attempts: 1             # a failed validity check HARD-STOPS (STOP + STOP_REPORT.md, waits for the author); no retry, no second stage
+    needs: [T2p_sft]
+    cmd: "modal run {home}/crater-live/tools/modal_app.py::run_stage --stage {stage} --run-id lineage1"
+  # CPU side stages (ALWAYS exit 0; a failure only writes a warning). Public repo <hf-org>/crater-t2p-ckpts: weights only (config + tokenizer + safetensors), folder ckpt/step-0025, MANIFEST.json with sha256.
+  - name: T2p_sft_upload
+    kind: upload
+    gpus: 0
+    est_hours: 0.2
+    max_attempts: 1
+    needs: [T2p_sft]
+    cmd: >-
+      ( modal run {home}/crater-live/tools/modal_app.py::upload_ckpts --stage T2p_sft --dir-name T2p_sft --repo <hf-org>/crater-t2p-ckpts --public yes --dry no --include-final yes ) || {{ echo "WARNING: T2p_sft_upload failed: weights of T2p only on the Volume" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true
+  - name: T2p_sft_copyoff
+    kind: copyoff
+    gpus: 0
+    est_hours: 0.05
+    max_attempts: 1
+    needs: [T2p_sft]
+    cmd: >-
+      ( modal run {home}/crater-live/tools/modal_app.py::copy_off --stage T2p_sft ) || {{ echo "WARNING: T2p_sft_copyoff failed: results of T2p_sft only on the Volume" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true
+  - name: T2p_gate_copyoff
+    kind: copyoff
+    gpus: 0
+    est_hours: 0.05
+    max_attempts: 1
+    needs: [T2p_gate]
+    cmd: >-
+      ( modal run {home}/crater-live/tools/modal_app.py::copy_off --stage T2p_gate ) || {{ echo "WARNING: T2p_gate_copyoff failed: gate results only on the Volume" | tee -a {workdir}/UPLOAD_WARNINGS.md; }}; true

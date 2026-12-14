@@ -1,0 +1,82 @@
+{
+ "seed": "20261206",
+ "sources": {
+  "Reasoning-Gym": {
+   "package": "reasoning-gym",
+   "version": "0.1.25",
+   "repo": "github.com/open-thought/reasoning-gym",
+   "licence": "Apache-2.0 (repository README; PyPI metadata)",
+   "tasks": {
+    "game_of_life": {
+     "items": 32,
+     "config": {}
+    },
+    "game_of_life_halting": {
+     "items": 32,
+     "config": {}
+    },
+    "rotten_oranges": {
+     "items": 31,
+     "config": {
+      "min_n": 5,
+      "max_n": 12
+     }
+    },
+    "sokoban": {
+     "items": 31,
+     "config": {
+      "min_w": 5,
+      "min_h": 5,
+      "max_w": 7,
+      "max_h": 7,
+      "min_boxes": 1,
+      "max_boxes": 3,
+      "max_depth": 30
+     }
+    },
+    "rush_hour": {
+     "items": 31,
+     "config": {
+      "min_moves": 1,
+      "max_moves": 15
+     }
+    },
+    "arc_1d": {
+     "items": 31,
+     "config": {}
+    },
+    "rotate_matrix": {
+     "items": 31,
+     "config": {}
+    },
+    "manipulate_matrix": {
+     "items": 31,
+     "config": {}
+    }
+   },
+   "note": "procedural; regenerated from seed 20261206+task index, ids and questions checked by test"
+  },
+  "SpatialEval-text": {
+   "repo": "MilaWang/SpatialEval",
+   "commit": "59ce0450bf65ae8dfa3590062442cf642474d7fe",
+   "file": "tqa/test-00000-of-00001.parquet",
+   "licence": "NONE declared on card or code repo -> ids only, never public plaintext",
+   "sha256": "b4cc6049910f396a5b3ea4640c341f1abad9bc15732cbf4b385f064fcb2e7f32",
+   "local": "cache/spatialeval/tqa_test.parquet",
+   "items_total": 4635
+  },
+  "ACPBench": {
+   "repo": "ibm-research/acp_bench",
+   "commit": "05e5883d9afbcfa3bdc8f270cb345ef0b9526d4a",
+   "files": {
+    "acp_app_mcq/test.parquet": "30dc6c10330e38ad9df08c951cf8fa4debfec59384118e36cd5b1b66922bcf25",
+    "acp_prog_mcq/test.parquet": "681d1d2a930250c96c1eaf13b97a9f0ee53463e512d46679dd403978473eac0a"
+   },
+   "local": [
+    "cache/acpbench/acp_app_mcq_test.parquet",
+    "cache/acpbench/acp_prog_mcq_test.parquet"
+   ],
+   "licence": "cdla-permissive-2.0 (dataset card)"
+  }
+ }
+}
